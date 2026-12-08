@@ -14,3 +14,6 @@ dist/
 result
 result-*
 .direnv/
+
+# Liquid Haskell の検査結果キャッシュ
+.liquid/

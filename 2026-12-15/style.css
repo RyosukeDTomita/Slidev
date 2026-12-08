@@ -1,0 +1,138 @@
+/* 白背景に黒文字のシンプルな配色。コードブロックだけ Solarized Dark にする。 */
+:root {
+  --slidev-theme-primary: #000000;
+  --slidev-code-background: #002b36; /* solarized base03 */
+  --slidev-code-foreground: #839496; /* solarized base0 */
+}
+
+.slidev-layout {
+  background: #ffffff;
+  color: #000000;
+}
+
+.slidev-layout h1,
+.slidev-layout h2,
+.slidev-layout h3 {
+  color: #000000;
+}
+
+.slidev-layout a {
+  color: #000000;
+  text-decoration: underline;
+}
+
+.slidev-layout pre.slidev-code,
+.slidev-layout .slidev-code-wrapper pre {
+  background: var(--slidev-code-background);
+  padding: 0.9rem 1.1rem;
+}
+
+/* CLAUDE.md: 最低フォントサイズは 15px 以上。Slidev 既定のコード 12px を引き上げる。 */
+:root {
+  --slidev-code-font-size: 16px;
+  --slidev-code-line-height: 1.5;
+}
+.slidev-layout table th,
+.slidev-layout table td {
+  font-size: 17px;
+  padding: 4px 10px;
+}
+
+/* 表紙の発表者 */
+.cover-author { margin-top: 3rem; display: flex; align-items: center; gap: 14px; }
+.cover-author img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+.cover-author span { font-size: 20px; font-weight: 700; }
+
+/* 強調ボックス */
+.callout {
+  margin-top: 1.5rem; padding: 12px 20px; font-size: 22px; font-weight: 700;
+  border-left: 6px solid #268bd2; background: #eef5fb;
+}
+
+/* 境界の図 */
+.flow { display: flex; align-items: center; gap: 12px; margin: 1.5rem 0; }
+.flow .box { flex: 1; border: 2px solid #ccc; border-radius: 10px; padding: 12px; text-align: center; font-size: 18px; font-weight: 700; }
+.flow .box-accent { border-color: #268bd2; background: #eef5fb; }
+.flow .arrow { font-size: 28px; color: #666; }
+
+/* 自己紹介 */
+.profile { display: flex; align-items: center; gap: 28px; margin-top: 1rem; }
+.profile-icon { width: 130px; height: 130px; border-radius: 50%; object-fit: cover; }
+.profile-name { font-size: 28px; font-weight: 700; margin: 0 0 8px; }
+.profile-id { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.profile-id a { text-decoration: none; border-bottom: none; display: block; line-height: 0; }
+.profile-id .profile-name { margin: 0; }
+.thanks { margin-top: 3rem; text-align: center; font-size: 28px; font-weight: 700; }
+
+/* インラインコードは背景色を付けず、等幅フォントで区別する
+   (--slidev-code-background が暗色なので、既定のままだと暗背景+暗文字で読めない) */
+.slidev-layout :not(pre) > code {
+  background: none;
+  color: #000000;
+  padding: 0;
+  font-family: var(--slidev-code-font-family, monospace);
+}
+
+/* 自己紹介スライドのアドカレQR */
+.qr-list { display: flex; gap: 28px; margin-left: auto; }
+.qr { margin: 0; width: 240px; text-align: center; }
+.qr img { width: 220px; height: 220px; display: block; margin: 0 auto; }
+.qr figcaption { font-size: 16px; font-weight: 700; line-height: 1.3; margin-top: 4px; }
+
+/* 画像を全面に貼るスライド。出典リンクは下端に置く。 */
+.full-image { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 2rem 3rem; }
+.full-image img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+.full-image .source { position: absolute; bottom: 1rem; right: 2rem; font-size: 15px; color: #555; }
+
+/* 図だけのスライド。Mermaid は Shadow DOM 内に描かれるので、大きさは ```mermaid {scale: N} で決める */
+.diagram-full { display: flex; justify-content: center; }
+.diagram-full .mermaid { flex: none; }
+
+/* 型シグネチャの一部を赤枠で強調し、横に注記を付ける */
+.typed-sig { display: flex; align-items: center; gap: 12px; margin-top: 0.5rem; }
+.typed-sig pre { margin: 0; padding: 0.6rem 1.1rem; background: var(--slidev-code-background); color: var(--slidev-code-foreground); border-radius: 6px; font-size: var(--slidev-code-font-size); }
+.typed-sig .type-box { color: #b58900; border: 2px solid #dc322f; border-radius: 4px; padding: 0 4px; }
+.typed-sig .type-note { color: #dc322f; font-size: 20px; font-weight: 700; }
+
+/* 出典リンク(スライド右下) */
+.source-link { position: absolute; bottom: 0.8rem; right: 2rem; font-size: 15px; }
+.source-link a { color: #555 !important; }
+
+/* 集合と写像の図 */
+.set-map { display: flex; justify-content: center; margin-top: 0.5rem; }
+.set-map svg { max-width: 100%; height: auto; }
+.set-map .set-label { font-size: 24px; font-weight: 700; text-anchor: middle; }
+.set-map .set-elem { font-size: 24px; text-anchor: middle; }
+.set-map .set-op { font-size: 28px; font-weight: 700; text-anchor: middle; }
+.set-map .set-circle { fill: none; stroke: #000; stroke-width: 2px; }
+.set-map .set-arrow { stroke: #000; stroke-width: 2px; marker-end: url(#set-arrow); }
+
+/* 非連続なグラフのイメージ */
+.wiggly { display: flex; align-items: center; gap: 2rem; margin-top: 0.5rem; }
+.wiggly .axis { stroke: #000; stroke-width: 2px; marker-end: url(#axis-arrow); }
+.wiggly .curve { fill: none; stroke: #000; stroke-width: 2.5px; }
+.wiggly .dot-open { fill: #fff; stroke: #000; stroke-width: 2px; }
+.wiggly .dot-closed { fill: #000; }
+.wiggly-msg { font-size: 30px; font-weight: 700; }
+
+/* 篩型の説明: 左に説明、右に集合の図 */
+.refine { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem; align-items: center; }
+.refine .rf-outer { fill: none; stroke: #000; stroke-width: 2px; }
+.refine .rf-inner { fill: #fff5ad; stroke: #000; stroke-width: 2px; }
+.refine .rf-label { font-size: 22px; font-weight: 700; text-anchor: middle; }
+.refine .rf-accent { fill: #000; }
+.refine .rf-elem { font-size: 18px; text-anchor: middle; font-family: var(--slidev-code-font-family, monospace); }
+
+/* 一部のトークンだけ強調したいコードブロック(Shiki を通さず手で色を付ける。配色は Solarized Dark に合わせる) */
+.code-manual { padding: 0.9rem 1.1rem; background: var(--slidev-code-background); color: var(--slidev-code-foreground); border-radius: 6px; font-size: var(--slidev-code-font-size); line-height: var(--slidev-code-line-height); white-space: pre; overflow-x: auto; }
+.code-manual code { font-family: var(--slidev-code-font-family, monospace); background: none; color: inherit; padding: 0; }
+.code-manual .t-fn { color: #268bd2; }
+.code-manual .t-op { color: #859900; }
+.code-manual .t-con { color: #cb4b16; }
+.code-manual .t-str { color: #2aa198; }
+.code-manual .t-cm { color: #586e75; }
+/* 誤りの箇所を赤枠で示す */
+.err-box { border: 2px solid #dc322f; border-radius: 4px; padding: 0 2px; }
+
+/* 期待と結果が食い違う行(表の最終行)を赤枠で囲む */
+.mismatch-table tbody tr:last-child { outline: 2px solid #dc322f; outline-offset: -2px; }
