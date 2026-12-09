@@ -46,7 +46,7 @@ nix develop .#liquid
 ghc -fno-code liquid/UserIdLength.hs              # LIQUID: SAFE   (文字数は篩型、文字の性質は正規表現で担保)
 ghc -fno-code liquid/UserIdFormat.hs              # LIQUID: SAFE   (書式を篩型で表現)
 ghc -fno-code liquid/UserIdFormatRegexReflect.hs  # LIQUID: UNSAFE (isUserIdFmt を正規表現で定義すると正しい値でも落ちる)
-ghc -fno-code liquid/UserIdFormatLiteral.hs       # LIQUID: UNSAFE (文字列リテラルの ng の行だけ落ちる。文字のリストの ok と文字数だけの篩型は通る)
+ghc -fno-code liquid/UserIdFormatLiteral.hs       # LIQUID: UNSAFE (値を直接書いた ng の行だけ落ちる。パーサー経由の ok と文字数だけの篩型は通る)
 
 # 補足: スライド未掲載
 ghc -fno-code liquid/UserIdLiquid.hs              # LIQUID: UNSAFE (長さの篩型で、^ と $ を書き忘れた正規表現)

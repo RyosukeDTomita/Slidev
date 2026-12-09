@@ -3,59 +3,24 @@
 
 --   スライド「制約: ソルバーにわかる書き方をする必要がある」(ng / ok の例)
 --   実行: nix develop .#liquid -c ghc -fno-code liquid/UserIdFormatLiteral.hs
---   文字数だけの篩型なら文字列リテラル "AB1234" を書けるが、
---   isUserIdFmt の篩型では文字列リテラルは中身をソルバーが見られないので ng の行だけ落ちる。
---   文字のリストで書いた ok は通る。
---
---   ソルバーは文字の大小関係('A' <= c)を解釈できないので、文字の判定は等号を並べて書く。
+--   isUserIdFmt は liquid/UserIdFormat.hs と同じ定義 ('A' <= c && c <= 'Z')。
+--   値を直接 UserIdStr にすると ng の行だけ落ちる。
+--   文字列リテラル "AB1234" は中身がソルバーから見えない (長さだけわかる)。
+--   文字のリスト ['A', 'B', ...] で書いても、ソルバーは文字の並び順('A' < 'B')を知らないので落ちる。
+--   文字数だけの篩型なら文字列リテラルでも通る。
+--   ok はパーサー経由で取得するので通る (証明しているのは「Right なら UserIdStr」まで)。
 {-@ LIQUID "--reflection" @-}
 {-@ LIQUID "--ple" @-}
 
 module UserIdFormatLiteral (lenOnly, ng, ok) where
 
-{-@ reflect isUpperC @-}
+{-@ inline isUpperC @-}
 isUpperC :: Char -> Bool
-isUpperC c =
-  c == 'A'
-    || c == 'B'
-    || c == 'C'
-    || c == 'D'
-    || c == 'E'
-    || c == 'F'
-    || c == 'G'
-    || c == 'H'
-    || c == 'I'
-    || c == 'J'
-    || c == 'K'
-    || c == 'L'
-    || c == 'M'
-    || c == 'N'
-    || c == 'O'
-    || c == 'P'
-    || c == 'Q'
-    || c == 'R'
-    || c == 'S'
-    || c == 'T'
-    || c == 'U'
-    || c == 'V'
-    || c == 'W'
-    || c == 'X'
-    || c == 'Y'
-    || c == 'Z'
+isUpperC c = 'A' <= c && c <= 'Z'
 
-{-@ reflect isDigitC @-}
+{-@ inline isDigitC @-}
 isDigitC :: Char -> Bool
-isDigitC c =
-  c == '0'
-    || c == '1'
-    || c == '2'
-    || c == '3'
-    || c == '4'
-    || c == '5'
-    || c == '6'
-    || c == '7'
-    || c == '8'
-    || c == '9'
+isDigitC c = '0' <= c && c <= '9'
 
 {-@ reflect isUserIdFmt @-}
 isUserIdFmt :: String -> Bool
@@ -67,20 +32,23 @@ isUserIdFmt _ = False
 
 {-@ type UserIdStr = {v:String | isUserIdFmt v} @-}
 
--- | 文字数だけの篩型なら文字列リテラルで書ける (通る)
+{-@ parseUserId :: String -> Either String UserIdStr @-}
+parseUserId :: String -> Either String String
+parseUserId s
+  | isUserIdFmt s = Right s
+  | otherwise = Left $ "invalid: " ++ s
 
+-- 文字数だけの篩型なら文字列リテラルで書ける (通る)
 {-@ lenOnly :: UserIdLenStr @-}
 lenOnly :: String
 lenOnly = "AB1234"
 
--- | 本来は通るはずだが、文字列リテラルだと落ちる
-
+-- 値を直接書くと証明できない (落ちる)
 {-@ ng :: UserIdStr @-}
 ng :: String
 ng = "AB1234"
 
--- | 文字のリストで書くと通る
-
-{-@ ok :: UserIdStr @-}
-ok :: String
-ok = ['A', 'B', '1', '2', '3', '4']
+-- パーサー経由なら通る
+{-@ ok :: Either String UserIdStr @-}
+ok :: Either String String
+ok = parseUserId "AB1234"
