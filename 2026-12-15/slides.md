@@ -27,26 +27,18 @@ mdc: true
   <figcaption>発表資料</figcaption>
 </figure>
 
-
----
-
-<div class="full-image">
-  <PublicImg src="/agile-manifesto.png" alt="アジャイルソフトウェア開発宣言" />
-  <a class="source" href="https://agilemanifesto.org/iso/ja/manifesto.html" target="_blank" rel="noopener">出典: https://agilemanifesto.org/iso/ja/manifesto.html</a>
-</div>
-
 ---
 
 ## 今日話すこと: AIにお任せしたいが、情報漏洩は怖い
 
-- レビューを減らしたい ≠ セキュリティを妥協してよい
+- 人間のレビューを減らしたい ≠ セキュリティを妥協してよい
 - 型という視点で考えるとAIに任せられる範囲が増えそう
   - 例として入力チェックについて取り上げる
   - サンプルコードは、Haskellを使う
 
 ---
 
-## 入力チェックをしないとどうなるか?
+## 入力チェックしないのはまずい!
 
 例: `uid` は**社員番号**(部署コード 英字2文字 + 連番 数字4桁、例 `AB1234`)
 
@@ -101,10 +93,9 @@ class: text-center
 
 # この問題を型で解決する!
 
-型でプログラムの性質を表そう
+型でプログラムの性質を表し、コンパイラに確認してほしい
 
 <!--
-型を使えばコンパイラに確認させられる。
 -->
 
 ---
@@ -114,6 +105,8 @@ class: text-center
 - パーサー: 構造化されてない入力を受け取り、より構造化された出力を生成する関数のこと
 - パースされていることを型によって保証する(イミュータブルが前提)
   - (バリデーションはチェック済みという情報が残らない)
+
+例: `uid` は**社員番号**(部署コード 英字2文字 + 連番 数字4桁、例 `AB1234`)
 
 ```haskell
 module UserId (UserId, parseUserId, unUserId) where -- コンストラクタは非公開
@@ -179,7 +172,7 @@ class: text-center
 
 ---
 
-## 例えば、0〜100 の点数を 10 倍する
+## Haskellの関数は型から型への写像である
 
 <div class="set-map">
 <svg viewBox="0 0 860 400" width="860" height="400" role="img" aria-label="0〜100 の集合を 10 倍して 0〜1000 の集合へ写す図">
@@ -212,13 +205,13 @@ class: text-center
 <div class="source-link"><a href="https://qiita.com/sigma_devsecops/items/bffb63600a1d5508e1ea" target="_blank" rel="noopener">(厳密にはボトムがある): https://qiita.com/sigma_devsecops/items/bffb63600a1d5508e1ea</a></div>
 
 <!--
-Haskellの関数は純粋(同じ入力には必ず同じ出力)なので、型を集合、関数を集合から集合への写像とみなせる。
-(厳密には、errorや無限ループで値を返さない入力があり、ボトムを考慮する必要があるが、自分の1日目のアドカレ参照)
+Haskellは純粋関数で、数学でいう写像に対応する。
+写像と言うからには関数はすべての入力に対して正しく振る舞う必要がある。
 -->
 
 ---
 
-## 値同士の関係が型からは見えない
+## 型だけでは、値の関係はわからない
 
 ```haskell
 newtype Score  = Score Int   -- 0〜100 (parseScore で保証)
@@ -234,19 +227,6 @@ scale (Score n) = Scaled (n * 30)  -- ミス! でも型検査は通る
 <!--
 型だけでは、写像として正しいかを表現できない。
 -->
-
----
-
-## じゃあ、テストを書こう
-
-```haskell
-spec :: Spec
-spec = describe "scale" $ do
-  it "下限" $ unScaled (scale (score 0))   `shouldBe` 0
-  it "上限" $ unScaled (scale (score 100)) `shouldBe` 1000  -- 3000 で落ちる
-```
-
-**単調**な関数なら、**境界値テスト**で十分なことが多い
 
 ---
 
@@ -338,6 +318,7 @@ False /= True
 - 具体例ではなく**性質**を書く → 入力は QuickCheck が考えてくれる
 
 <!--
+さっと飛ばす。
 性質をテストに書いて、ランダムな値で大量にテストする手法があるらしい。
 失敗したら最小の反例まで縮めてくれる(shrinkという機能もあるらしい)
 -->
@@ -346,27 +327,10 @@ False /= True
 
 ## 型で`uid`に求められる性質を表現できないか?
 
-HaskellのString型は文字数や細かい性質を表現できないため、実行時に落とすしかない
+HaskellのString型は文字数や細かい性質を表現できないため、<br>
+実行時に落とすしかない -> コンパイラで検証できない
 
-```haskell
--- 再掲: Parse, don't validate のパーサー
-parseUserId :: String -> Either String UserId
-parseUserId s
-  | s =~ "^[A-Z]{2}[0-9]{4}$" = Right (UserId s)
-  | otherwise                 = Left ("invalid user id: " ++ s)
-```
-
-(値を生成する際にチェックする(スマートコンストラクタ)は割愛)
-
-<!--
--->
-
----
-layout: center
-class: text-center
----
-
-# 篩型(Refinement Type)を導入する
+### 篩型(Refinement Type)を導入して解決する
 
 ---
 
@@ -398,14 +362,12 @@ parseUserId s
 <svg viewBox="0 0 380 330" width="260" height="226" role="img" aria-label="String 全体の集合の中に、6文字の文字列だけの部分集合がある図">
   <ellipse cx="190" cy="170" rx="180" ry="150" class="rf-outer" />
   <text x="190" y="50" class="rf-label">String</text>
-  <text x="95" y="100" class="rf-elem">""</text>
-  <text x="285" y="95" class="rf-elem">"hello"</text>
-  <text x="120" y="280" class="rf-elem">"AB123"</text>
-  <text x="255" y="280" class="rf-elem">"xAB1234"</text>
-  <ellipse cx="190" cy="175" rx="115" ry="70" class="rf-inner" />
+  <text x="95" y="100" class="rf-elem">"AB123"</text>
+  <text x="285" y="100" class="rf-elem">"hello"</text>
+  <ellipse cx="190" cy="185" rx="115" ry="80" class="rf-inner" />
   <text x="190" y="150" class="rf-label rf-accent">len v == 6</text>
   <text x="190" y="190" class="rf-elem">"AB1234"</text>
-  <text x="190" y="220" class="rf-elem">"ZZ8888"</text>
+  <text x="190" y="225" class="rf-elem rf-ng">✗ "ab1234"</text>
 </svg>
 </div>
 
@@ -417,7 +379,7 @@ parseUserId s
 
 ---
 
-## 他の性質を篩型に寄せる
+## 他の性質も篩型に寄せる
 
 <div class="refine">
 <div>
@@ -442,7 +404,7 @@ parseUserId s
 - 文字数6文字
 - 先頭2文字が英大文字で残り4文字が数字の文字列
 
-ことを型で保証
+ことを型で保証!
 
 </div>
 <svg viewBox="0 0 440 380" width="301" height="260" role="img" aria-label="String の中に6文字の集合があり、その中に書式を満たす集合がある図。小文字始まりの ab1234 は6文字だが書式の集合から外れる">
@@ -526,6 +488,7 @@ ok = parseUserId "AB1234" -- パーサー経由なら通る
 ```
 
 <!--
+クセがあるよということだけ話して終わる。
 -->
 
 ---
