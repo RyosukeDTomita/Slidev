@@ -1,7 +1,7 @@
 ---
 theme: default
 title: "型から始める入力チェック"
-info: 入力チェックを型・テスト・ソルバー・依存型へと段階的に強くしていく話
+info: 入力チェックを型でやるために篩型を使う
 author: sigma (Ryosuke Tomita)
 favicon: /favicon.png
 colorSchema: light
