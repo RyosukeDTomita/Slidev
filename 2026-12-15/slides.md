@@ -1,6 +1,6 @@
 ---
 theme: default
-title: "`Parse, don't validate`から始める型プログラミング"
+title: "型から始める入力チェック"
 info: 入力チェックを型・テスト・ソルバー・依存型へと段階的に強くしていく話
 author: sigma (Ryosuke Tomita)
 favicon: /favicon.png
@@ -13,13 +13,19 @@ seoMeta:
 mdc: true
 ---
 
-# `Parse, don't validate`から始める入力チェック
+# 型から始める入力チェック
+
+<p class="cover-event"><a href="https://yokohama-agile.connpass.com/event/413785/" target="_blank" rel="noopener">横浜アジャイル #7</a> LT</p>
 
 
 <div class="cover-author">
-  <PublicImg src="/icon.png" alt="sigma" />
   <span>sigma (Ryosuke Tomita)</span>
 </div>
+
+<figure class="qr cover-qr">
+  <PublicImg src="/material.png" alt="発表資料のQRコード" />
+  <figcaption>発表資料</figcaption>
+</figure>
 
 
 ---
@@ -35,7 +41,7 @@ mdc: true
 
 - レビューを減らしたい ≠ セキュリティを妥協してよい
 - ユーザから入力される値を機械でどうチェックするか?
-  - Haskellという関数型プログラミング言語の視点から探っていく
+- Haskellというプログラミング言語と一緒に型という視点で考える
 
 ---
 
@@ -83,8 +89,7 @@ sequenceDiagram
 </div>
 
 <!--
-型が String のままだと、「この String はチェック済みか?」が型からわからない。
-だから防御的に全部の関数でチェックすることになる。レビュアーも全箇所を確認しないといけない。
+型が String のままだと、「この String はチェック済みか?」をコンパイラが判定できない。
 -->
 
 ---
@@ -94,19 +99,19 @@ class: text-center
 
 # この問題を型で解決する!
 
-型でプログラムの性質を表す
+型でプログラムの性質を表そう
 
 <!--
-「チェック済みかどうか」を人間が辿って確認するのではなく、型に書いてコンパイラに確認させる。
-そのための考え方が次の Parse, don't validate。
+型を使えばコンパイラに確認させられる。
 -->
 
 ---
 
 ## Parse, don't validate
 
-- パーサー: 構造化されてない入力を受とり、より構造化された出力を生成する関数のこと
+- パーサー: 構造化されてない入力を受け取り、より構造化された出力を生成する関数のこと
 - パースされていることを型によって保証する(イミュータブルが前提)
+  - (バリデーションはチェック済みという情報が残らない)
 
 ```haskell
 module UserId (UserId, parseUserId, unUserId) where -- コンストラクタは非公開
@@ -130,8 +135,8 @@ unUserId (UserId s) = s
 <div class="source-link"><a href="https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/" target="_blank" rel="noopener">出典: https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/</a></div>
 
 <!--
-validate は Bool を返して情報を捨てる。parse は「検証済み」という情報を型に残す。
-コンストラクタを隠すので、UserId を作る方法は parseUserId しかない。
+Parse, don't validateは関数型で言われている概念。
+境界でバリデーションしつつ、イミュータブルを前提にすれば型に入力チェック済みという情報が残る。
 -->
 
 ---
@@ -159,7 +164,6 @@ sequenceDiagram
 <MermaidHighlight text="UserId" />
 
 レビュー範囲が少なくなってハッピー😄
-
 
 ---
 layout: center
@@ -201,7 +205,7 @@ class: text-center
 </div>
 
 <!--
-Score の集合から Scaled の集合への写像として scale を考える。
+Haskellの関数はすべて純粋関数なので、集合から集合への写像である。
 -->
 
 ---
@@ -217,15 +221,15 @@ scale (Score n) = Scaled (n * 30)  -- ミス! でも型検査は通る
 ```
 
 - 型が保証するのは、`Score` を受け取って `Scaled` を返すということだけ
-- 写像として正しいか==全ての入力に対して正しく振る舞うかは型だけではわからないものもある
+- 全ての入力で正しく振る舞うか(写像として正しいか)は、型だけではわからない
 
 <!--
-newtype で包んでも、中身の Int について何も言っていない。0〜3000 になるミスをしても型検査は通る。
+型だけでは、写像として正しいかを表現できない。
 -->
 
 ---
 
-## じゃあ、境界値テストを書こう
+## じゃあ、テストを書こう
 
 ```haskell
 spec :: Spec
@@ -234,11 +238,11 @@ spec = describe "scale" $ do
   it "上限" $ unScaled (scale (score 100)) `shouldBe` 1000  -- 3000 で落ちる
 ```
 
-**連続**な定義域なら、**境界値テスト**で十分なことが多い
+**単調**な関数なら、**境界値テスト**で十分なことが多い
 
 ---
 
-## じゃあ、境界値テストを書こう
+## じゃあ、テストを書こう
 
 ```haskell
 spec :: Spec
@@ -247,7 +251,7 @@ spec = describe "scale" $ do
   it "上限" $ unScaled (scale (score 100)) `shouldBe` 1000  -- 3000 で落ちる
 ```
 
-**連続**な定義域なら、**境界値テスト**で十分なことが多い
+**単調**な関数なら、**境界値テスト**で十分なことが多い
 
 <div class="wiggly">
 <svg viewBox="0 0 440 210" width="440" height="210" role="img" aria-label="途中で飛んだり跳ねたりする非連続なグラフのイメージ">
@@ -273,7 +277,7 @@ spec = describe "scale" $ do
 </div>
 
 <!--
-連続(単調)な関数なら端を押さえればよい。ここまでは普段やっていること。
+単調な関数なら端を押さえればよいが、境界がどこかわからないときはどうする?
 -->
 
 ---
@@ -304,11 +308,11 @@ spec = describe "scale" $ do
 ```haskell
 import Test.QuickCheck
 
--- 「parse に成功したなら、必ず6文字」という性質を書く
-prop_userIdLength :: Property
-prop_userIdLength = forAll genCandidate $ \s ->
+-- | isUserIdFmt: 先頭2文字が英大文字、残り4文字が数字か判定
+prop_userIdFmt :: Property
+prop_userIdFmt = forAllShrink genCandidate shrink $ \s ->
   case parseUserId s of
-    Right uid -> length (unUserId uid) === 6
+    Right uid -> isUserIdFmt (unUserId uid) === True
     Left _    -> property True
 
 -- 正しい断片とゴミを混ぜた文字列を生成する
@@ -317,42 +321,30 @@ genCandidate = concat <$> listOf (elements ["AB", "12", "34", "x", "'", " "])
 ```
 
 ```text
-ghci> quickCheck prop_userIdLength
-*** Failed! Falsified (after 37 tests and 5 shrinks):
-"xAB1234"
+ghci> quickCheck prop_userIdFmt
+*** Failed! Falsified (after 9 tests and 7 shrinks):
+"AA1111a"
+False /= True
 ```
 
 - 具体例ではなく**性質**を書く → 入力は QuickCheck が考えてくれる
-- 失敗したら最小の反例まで縮めてくれる(shrink)
 
 <!--
-QuickCheck の出力はイメージ。回数や反例は実行ごとに変わる。
+失敗したら最小の反例まで縮めてくれる(shrinkという機能もあるらしい)
 -->
 
 ---
 
-## 6文字という制約を型で表現できない?
+## 型で`uid`に求められる性質を表現できないか?
 
-HaskellのString型は文字数があることを表現できないため、実行時に落とすしかない
-
-案1
+HaskellのString型は文字数や細かい性質を表現できないため、実行時に落とすしかない
 
 ```haskell
--- validation: 使う側で毎回 6 文字かチェックする
-isValidUserId :: String -> Bool
-isValidUserId s = length s == 6 && s =~ "^[A-Z]{2}[0-9]{4}$"
-```
-
-案2
-
-```haskell
--- スマートコンストラクタ: 生成時に 1 回だけチェックし、結果を型に残す
-newtype UserId = UserId String  -- コンストラクタは非公開
-
-mkUserId :: String -> Maybe UserId
-mkUserId s
-  | length s == 6 && s =~ "^[A-Z]{2}[0-9]{4}$" = Just (UserId s)
-  | otherwise                                  = Nothing
+-- 再掲: Parse, don't validate のパーサー
+parseUserId :: String -> Either String UserId
+parseUserId s
+  | s =~ "^[A-Z]{2}[0-9]{4}$" = Right (UserId s)
+  | otherwise                 = Left ("invalid user id: " ++ s)
 ```
 
 <!--
@@ -360,61 +352,71 @@ mkUserId s
 
 ---
 
-## 篩型(Refinement Type)で文字数を表現する
+## 篩型(Refinement Type)で書式を表現する
 
 <div class="refine">
 <div>
 
 - 既存の型に述語(論理式)を付ける
-- `{v:String | len v == 6}`
-    - `String` のうち、長さが 6 のものだけ
+- `{v:String | isUserIdFmt v}`
+    - 先頭2文字が英大文字、<br>残り4文字が数字の`String`だけ
+
+```haskell
+{-@ reflect isUserIdFmt @-}
+isUserIdFmt :: String -> Bool
+isUserIdFmt [a, b, c, d, e, f] =
+  isUpperC a && isUpperC b && isDigitC c
+    && isDigitC d && isDigitC e && isDigitC f
+isUserIdFmt _ = False
+```
 
 </div>
-<svg viewBox="0 0 380 330" width="380" height="330" role="img" aria-label="String 全体の集合の中に、長さ 6 の文字列だけの部分集合がある図">
+<svg viewBox="0 0 380 330" width="380" height="330" role="img" aria-label="String 全体の集合の中に、英大文字2文字と数字4文字からなる文字列だけの部分集合がある図">
   <ellipse cx="190" cy="170" rx="180" ry="150" class="rf-outer" />
   <text x="190" y="50" class="rf-label">String</text>
-  <text x="95" y="110" class="rf-elem">""</text>
-  <text x="290" y="110" class="rf-elem">"hello"</text>
-  <text x="190" y="295" class="rf-elem">"xAB1234"</text>
-  <ellipse cx="190" cy="190" rx="115" ry="75" class="rf-inner" />
-  <text x="190" y="160" class="rf-label rf-accent">len v == 6</text>
-  <text x="190" y="200" class="rf-elem">"AB1234"</text>
-  <text x="190" y="235" class="rf-elem">"xxxxxx"</text>
+  <text x="95" y="100" class="rf-elem">""</text>
+  <text x="285" y="95" class="rf-elem">"hello"</text>
+  <text x="130" y="280" class="rf-elem">"xxxxxx"</text>
+  <text x="250" y="280" class="rf-elem">"xAB1234"</text>
+  <ellipse cx="190" cy="175" rx="115" ry="70" class="rf-inner" />
+  <text x="190" y="150" class="rf-label rf-accent">isUserIdFmt v</text>
+  <text x="190" y="190" class="rf-elem">"AB1234"</text>
+  <text x="190" y="220" class="rf-elem">"ZZ0000"</text>
 </svg>
 </div>
 
 <!--
-篩(ふるい)型。newtype は「parse 関数を通った」ことしか言えないが、篩型は値の性質そのものを型に書ける。
-述語に書いたことしか保証しない点に注意("xxxxxx" も長さ 6 なので通る)。
 -->
 
 ---
 
-## 篩型をソルバーで検証する: Liquid Haskell
+## 篩型はSMTソルバーで検証可能
 
-型に書いた述語をSMT ソルバーが検証する -> 全ての値についてテストするのと同じ保証
+Liquid Haskellの例
 
 ```haskell
-{-@ type UserIdStr = {v:String | len v == 6} @-}
+{-@ reflect isUserIdFmt @-}
+isUserIdFmt :: String -> Bool
+isUserIdFmt [a, b, c, d, e, f] =
+  isUpperC a && isUpperC b && isDigitC c
+    && isDigitC d && isDigitC e && isDigitC f
+isUserIdFmt _ = False
+```
+
+```haskell
+{-@ type UserIdStr = {v:String | isUserIdFmt v} @-}
 
 {-@ parseUserId :: String -> Either String UserIdStr @-}
 parseUserId :: String -> Either String String
 parseUserId s
-  | s =~ "[A-Z]{2}[0-9]{4}" = Right s  -- ^ と $ を書き忘れた
-  | otherwise               = Left ("invalid user id: " ++ s)
+  | length s == 6 = Right s  -- 長さしか確かめていない -> 検査で落ちる
+  | otherwise     = Left ("invalid user id: " ++ s)
 ```
 
-```text
-Liquid Type Mismatch
-  The inferred type  VV : {v : [Char] | v == s}
-  is not a subtype of the required type
-    VV : {VV : [Char] | len VV == 6}
-```
-
-ソルバーにわかる形で条件を定義するのが人間の仕事
+### テストと違い、全入力で保証される!
 
 <!--
-エラーメッセージは要旨。Liquid Haskell は GHC プラグインとして動くので、普段のビルドで検査される。
+篩型で書いた性質はSMTソルバーで検証できる。
 -->
 
 ---
@@ -422,16 +424,18 @@ Liquid Type Mismatch
 ## まとめ
 
 - 型はプログラムの性質を表すためのもの
-- 入力チェックを境界につけて型で保証するのが`Parse, don't validate`
-- Property Based Testやソルバー検証を使うために、プログラムが満たすべき性質について考えさせられることが実は重要な気がする
-- **保証するのは保証した性質を満たしているかどうかだけなので、何を保証しないといけないかを考える必要がある**
+- 入力チェックを境界につけ、型で保証するのが`Parse, don't validate`
+- より表現力の強い型を使えば、プログラムを機械でチェックできてうれしい
+  - Property Based Testingやソルバー検証をきっかけにプログラムが満たすべき性質について考える
+  - 保証した性質を満たしているかどうかしかわからない
+- (もっと複雑な性質を表現するための依存型 -> LeanやIdrisなど)
 
 
 ---
 layout: center
 ---
 
-## (抱負) 来年はHaskellだけではなく、より表現力のあるLeanにも手を出したい
+## (抱負) 来年もHaskellを中心に計算理論についてもっと知りたい!
 
 <div class="profile">
   <div class="profile-id">

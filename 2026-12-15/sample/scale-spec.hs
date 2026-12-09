@@ -1,6 +1,6 @@
 {-# OPTIONS_GHC -Wunused-imports #-}
 
---   スライド「じゃあ、境界値テストを書こう」
+--   スライド「じゃあ、テストを書こう」
 --   実行: runghc scale-spec.hs  (上限のテストが 3000 で落ちる)
 module Main (main) where
 

@@ -39,9 +39,12 @@
 }
 
 /* 表紙の発表者 */
+.cover-event { margin-top: 1rem; font-size: 22px; color: #555; }
 .cover-author { margin-top: 3rem; display: flex; align-items: center; gap: 14px; }
 .cover-author img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
 .cover-author span { font-size: 20px; font-weight: 700; }
+.cover-qr { position: absolute; right: 4rem; bottom: 2rem; width: 200px; }
+.cover-qr img { width: 180px; height: 180px; }
 
 /* 強調ボックス */
 .callout {
