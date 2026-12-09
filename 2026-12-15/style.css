@@ -86,7 +86,7 @@
 .full-image .source { position: absolute; bottom: 1rem; right: 2rem; font-size: 20px; color: #555; }
 
 /* 図だけのスライド。Mermaid は Shadow DOM 内に描かれるので、大きさは ```mermaid {scale: N} で決める */
-.diagram-full { display: flex; justify-content: center; }
+.diagram-full { display: flex; justify-content: center; align-items: center; min-height: 400px; } /* 見出しの下の余白で上下中央に置く */
 .diagram-full .mermaid { flex: none; }
 
 /* 型シグネチャの一部を赤枠で強調し、横に注記を付ける */
@@ -107,6 +107,8 @@
 .set-map .set-elem { font-size: 28px; text-anchor: middle; }
 .set-map .set-op { font-size: 28px; font-weight: 700; text-anchor: middle; }
 .set-map .set-circle { fill: none; stroke: #000; stroke-width: 2px; }
+.set-map .set-code { font-family: var(--slidev-code-font-family, monospace); }
+.set-map .set-sm { font-size: 25px; } /* 図は 0.8 倍で描くので表示は 20px */
 .set-map .set-arrow { stroke: #000; stroke-width: 2px; marker-end: url(#set-arrow); }
 
 /* 非連続なグラフのイメージ */
@@ -141,6 +143,9 @@
 .err-box { border: 2px solid #dc322f; border-radius: 4px; padding: 0 2px; }
 
 /* 期待と結果が食い違う行(表の最終行)を赤枠で囲む */
+.slidev-layout .mismatch-table th { background: #e0e0e0; }
+.slidev-layout .mismatch-table th,
+.slidev-layout .mismatch-table td { border: 1px solid #555; }
 .mismatch-table tbody tr:last-child { outline: 2px solid #dc322f; outline-offset: -2px; }
 
 /* 2つの実装を左右に並べる */
@@ -193,6 +198,7 @@
 .flow-goal { font-size: 1.9rem; }
 .flow-arrow { width: 60px; height: 44px; }
 .flow-arrow polygon { fill: #999; }
+.sieve-img { display: block; height: 160px; margin: 0.6rem auto 0; }
 
 /* 本文中の強調: 赤字 / 下線 */
 .accent-red { color: #c0392b; }
@@ -220,15 +226,18 @@
 .parse-flow .pf-in,
 .parse-flow .pf-out { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0.5rem 1rem; border: 2px solid #000; border-radius: 6px; font-size: 24px; }
 .parse-flow .pf-type { font-size: 20px; color: #555; }
-.parse-flow .pf-ok .pf-type { color: #c0392b; font-weight: 700; }
+.parse-flow .pf-ok .pf-type { color: #000; }
+.parse-flow .pf-ok .pf-hl { color: #c0392b; font-weight: 700; }
 .parse-flow .pf-ng .pf-type { color: #000; }
 .parse-flow .pf-parser { padding: 0.6rem 1rem; background: #002b36; color: #fff; border-radius: 6px; font-family: var(--slidev-code-font-family, monospace); font-size: 24px; }
 .parse-flow .pf-arrow { font-size: 32px; font-weight: 700; }
+.pf-legend { text-align: center; font-size: 22px; margin: 0.6rem 0 0; }
+.parse-flow .pf-parser-shared { grid-row: span 2; align-self: stretch; display: flex; align-items: center; justify-content: center; }
 
 /* 境界値テストの表: 期待と結果が食い違うセルを赤字にする */
 .boundary-table { margin: 0.6rem 0; }
-.boundary-table tbody tr:last-child td:last-child,
-.boundary-table tbody tr:last-child td:last-child code { color: #c0392b; font-weight: 700; }
+.boundary-table tbody td:last-child,
+.boundary-table tbody td:last-child code { color: #c0392b; font-weight: 700; }
 
 /* テスト(一部の入力)と SMT ソルバー(全入力)の検証範囲を並べて比べる */
 .verify-compare { display: flex; justify-content: center; gap: 3rem; margin: 1rem 0; }
@@ -259,3 +268,25 @@
 .code-bubble::after { content: ""; position: absolute; border-style: solid; }
 .code-bubble::before { top: -18px; left: 14px; border-width: 0 10px 18px 10px; border-color: transparent transparent #000 transparent; }
 .code-bubble::after { top: -14px; left: 16px; border-width: 0 8px 15px 8px; border-color: transparent transparent #fff5ad transparent; }
+
+/* 制約スライド: アイコン + 漫画風の吹き出し */
+.manga { display: flex; align-items: center; justify-content: center; gap: 2.5rem; margin-top: 1.5rem; }
+.manga-face { width: 170px; height: 170px; border-radius: 50%; border: 3px solid #000; }
+.manga-bubble { position: relative; padding: 1.6rem 2.6rem; background: #fff; border: 3px solid #000; border-radius: 50%; font-size: 34px; font-weight: 800; line-height: 1.4; text-align: center; }
+.manga-bubble::before,
+.manga-bubble::after { content: ""; position: absolute; top: 50%; border-style: solid; }
+.manga-bubble::before { left: -34px; margin-top: -4px; border-width: 12px 36px 12px 0; border-color: transparent #000 transparent transparent; }
+.manga-bubble::after { left: -28px; margin-top: 0; border-width: 8px 31px 8px 0; border-color: transparent #fff transparent transparent; }
+
+/* 篩のふりがな。20pxだと親文字より大きく広がるので例外の15px */
+/* ふりがなが親文字より広くても行幅を伸ばさない(折り返し防止) */
+.slidev-layout ruby { position: relative; }
+.slidev-layout rt { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); font-size: 15px; line-height: 1; white-space: nowrap; }
+/* 表の中は罫線に重ならないよう通常のルビ配置に戻す */
+.slidev-layout table rt { position: static; transform: none; }
+.rf-note { font-size: 24px; font-weight: 700; margin-top: 1.2rem; }
+/* 図と説明文を見出しの下の余白で上下中央に置く */
+.pf-center { display: flex; flex-direction: column; justify-content: center; min-height: 400px; }
+.pf-center .parse-flow { margin-top: 0; }
+.ic-notes { margin-top: 0.8rem; }
+.ic-notes li { font-size: 22px; }

@@ -1,6 +1,6 @@
 ---
 theme: default
-title: "型から始める入力チェック"
+title: "型で楽するセキュリティ"
 info: 型システムで保証できる範囲を探る
 author: sigma (Ryosuke Tomita)
 favicon: /favicon.png
@@ -13,7 +13,7 @@ seoMeta:
 mdc: true
 ---
 
-# 型から始める入力チェック 
+# 型で楽するセキュリティ
 
 ## with Haskell
 
@@ -40,7 +40,7 @@ class: roomy roomy-xl
 
 ---
 
-## 例: ユーザの入力をチェックするコードのうち、<br>機械で検証できるのは?
+## 例: ユーザの入力をチェックする
 
 ユーザIDの要件: 英大文字2文字 + 数字4文字
 
@@ -73,6 +73,35 @@ class: roomy roomy-xl
 </svg>
 </div>
 
+<ul class="ic-notes">
+  <li>不正な入力を通すのは<strong class="accent-red">セキュリティリスク</strong>がある</li>
+  <li>有効な入力はすべて通す必要がある(可用性)</li>
+</ul>
+
+---
+class: code-19
+---
+
+## バリデーションした後も`String`型のまま
+
+<div class="pf-center">
+
+<div class="parse-flow">
+  <div class="pf-in"><code>"AB1234"</code><span class="pf-type">String</span></div>
+  <div class="pf-arrow">⟶</div>
+  <div class="pf-parser pf-parser-shared">isValidUserId</div>
+  <div class="pf-arrow">⟶</div>
+  <div class="pf-out"><code>True</code><span class="pf-type">Bool</span></div>
+  <div class="pf-in"><code>"ab1234"</code><span class="pf-type">String</span></div>
+  <div class="pf-arrow">⟶</div>
+  <div class="pf-arrow">⟶</div>
+  <div class="pf-out"><code>False</code><span class="pf-type">Bool</span></div>
+</div>
+
+<p class="pf-legend">返るのは<code>Bool</code>だけで、<code>"AB1234"</code>は<code>String</code>のまま</p>
+
+</div>
+
 ---
 
 ## バリデーションは、チェック済みであるかわかりにくい
@@ -84,18 +113,16 @@ class: roomy roomy-xl
 sequenceDiagram
     participant U as ユーザ
     participant C as Controller
-    participant S as Service
-    participant D as Domain
+    participant S as 後続の処理
     U->>C: uid :: String
     C->>C: isValidUserId uid
     C->>S: uid :: String
-    S->>D: uid :: String
 ```
 
 </div>
 
 <MermaidBubble actor="S" at="i2" :tip-dy="-70" :top="20" text="検証済みか?\nコードを辿らないと\nわからない" />
-<MermaidBubble actor="S" at="i2" :tip-dy="-12" :top="160" text="Serviceで値が\n変わったかも?\n→ 再チェックすべき?" />
+<MermaidBubble actor="S" at="i2" :tip-dy="-12" :top="160" text="後続の処理で\n値が変わったかも?\n→ 再チェックすべき?" />
 
 <!--
 きちんと図を説明する
@@ -106,9 +133,9 @@ layout: center
 class: text-center
 ---
 
-# この問題を型で解決する!
+# この問題を型で解決したい!
 
-型でプログラムの性質を表し、コンパイラに確認してほしい
+型で入力されたユーザIDが仕様を満たしているかをコンパイラに確認してほしい
 
 <!--
 -->
@@ -117,24 +144,27 @@ class: text-center
 class: code-19
 ---
 
-## Parse, don't validate
+## パーサーを通った後に`UserId`型に変える
 
-パーサーを通った後に型を変える
+Parse, don't validate
 
 <div class="parse-flow">
   <div class="pf-in"><code>"AB1234"</code><span class="pf-type">String</span></div>
   <div class="pf-arrow">⟶</div>
-  <div class="pf-parser">parseUserId</div>
+  <div class="pf-parser pf-parser-shared">parseUserId</div>
   <div class="pf-arrow">⟶</div>
-  <div class="pf-out pf-ok"><code>"AB1234"</code><span class="pf-type">UserId</span></div>
+  <div class="pf-out pf-ok"><code>Right (UserId "AB1234")</code><span class="pf-type">Either String <span class="pf-hl">UserId</span></span></div>
   <div class="pf-in"><code>"ab1234"</code><span class="pf-type">String</span></div>
   <div class="pf-arrow">⟶</div>
-  <div class="pf-parser">parseUserId</div>
   <div class="pf-arrow">⟶</div>
-  <div class="pf-out pf-ng"><span class="pf-type">条件を満たさないことを示す型</span></div>
+  <div class="pf-out pf-ng"><code>Left "invalid user id"</code><span class="pf-type">Either String UserId</span></div>
 </div>
 
+<p class="pf-legend"><code>Right</code> = 成功 / <code>Left</code> = 失敗</p>
+
 <div class="source-link"><a href="https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/" target="_blank" rel="noopener">出典: https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/</a></div>
+
+パーサーとは、構造化されてない入力を受とり、より構造化された出力を生成する関数のこと
 
 <!--
 Parse, don't validateは関数型で言われている概念。
@@ -144,7 +174,7 @@ Haskellはデフォルトでイミュータブルだが、イミュータブル�
 
 ---
 
-## パーサーを通過済みか型を見るだけで分かる
+## 後続の処理が安心してデータを使える
 
 <div class="diagram-full">
 
@@ -153,20 +183,16 @@ Haskellはデフォルトでイミュータブルだが、イミュータブル�
 sequenceDiagram
     participant U as ユーザ
     participant C as Controller
-    participant S as Service
-    participant D as Domain
+    participant S as 後続の処理
     U->>C: uid :: String
     C->>C: parseUserId uid
     C->>S: uid :: UserId
-    S->>D: uid :: UserId
 ```
 
 </div>
 
 <MermaidHighlight text="UserId" />
 <MermaidBubble actor="S" at="i2" :tip-dy="10" :top="120" text="UserId なので\n検証済みと\n型でわかる" />
-
-レビュー範囲が少なくなってハッピー😄
 
 ---
 layout: center
@@ -175,41 +201,39 @@ class: text-center
 
 次にやりたくなるのは
 
-# パーサーが正しいく振る舞うことをどう保証する?
+# パーサーが正しく振る舞うことを型で保証したい
 
 ---
 
-## 関数は範囲内すべての入力において正しく振る舞ってほしい
+## ユーザIDの仕様を満たす入力だけを通したい
+
+ユーザIDの要件: 英大文字2文字 + 数字4文字
 
 <div class="set-map">
-<svg viewBox="0 0 860 400" width="731" height="340" role="img" aria-label="0〜100 の集合を 10 倍して 0〜1000 の集合へ写す図">
+<svg viewBox="0 0 900 400" width="720" height="320" role="img" aria-label="String の集合を parseUserId で Either String UserId の集合へ写す図">
   <defs>
     <marker id="set-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" style="fill: #000" />
     </marker>
   </defs>
-  <text x="190" y="30" class="set-label">Score (0〜100)</text>
-  <text x="670" y="30" class="set-label">Scaled (0〜1000)</text>
-  <ellipse cx="190" cy="215" rx="140" ry="165" class="set-circle" />
-  <ellipse cx="670" cy="215" rx="160" ry="165" class="set-circle" />
-  <text x="190" y="123" class="set-elem">0</text>
-  <text x="190" y="173" class="set-elem">⋮</text>
-  <text x="190" y="223" class="set-elem">50</text>
-  <text x="190" y="273" class="set-elem">⋮</text>
-  <text x="190" y="323" class="set-elem">100</text>
-  <text x="670" y="123" class="set-elem">0</text>
-  <text x="670" y="173" class="set-elem">⋮</text>
-  <text x="670" y="223" class="set-elem">500</text>
-  <text x="670" y="273" class="set-elem">⋮</text>
-  <text x="670" y="323" class="set-elem">1000</text>
-  <line x1="230" y1="115" x2="625" y2="115" class="set-arrow" />
-  <line x1="240" y1="215" x2="615" y2="215" class="set-arrow" />
-  <line x1="245" y1="315" x2="610" y2="315" class="set-arrow" />
-  <text x="430" y="200" class="set-op">× 10</text>
+  <text x="160" y="30" class="set-label">String</text>
+  <text x="680" y="30" class="set-label">Either String UserId</text>
+  <ellipse cx="160" cy="215" rx="120" ry="165" class="set-circle" />
+  <ellipse cx="680" cy="215" rx="210" ry="165" class="set-circle" />
+  <text x="160" y="133" class="set-elem set-code">"AB1234"</text>
+  <text x="160" y="213" class="set-elem set-code">"ab1234"</text>
+  <text x="160" y="293" class="set-elem set-code">"AB12"</text>
+  <text x="160" y="353" class="set-elem">⋮</text>
+  <text x="680" y="153" class="set-elem set-code set-sm">Right (UserId "AB1234")</text>
+  <text x="680" y="273" class="set-elem set-code set-sm">Left "invalid user id"</text>
+  <line x1="240" y1="125" x2="495" y2="145" class="set-arrow" />
+  <line x1="240" y1="205" x2="510" y2="258" class="set-arrow" />
+  <line x1="215" y1="285" x2="510" y2="268" class="set-arrow" />
+  <text x="390" y="110" class="set-op set-code">parseUserId</text>
 </svg>
 </div>
 
-<p class="set-map-note">写像であるためには、範囲内すべての入力において正しく振る舞う必要がある</p>
+<p class="set-map-note">どんな入力が来ても正しく振る舞う必要がある</p>
 
 <div class="source-link"><a href="https://qiita.com/sigma_devsecops/items/bffb63600a1d5508e1ea" target="_blank" rel="noopener">(厳密にはボトムがある): https://qiita.com/sigma_devsecops/items/bffb63600a1d5508e1ea</a></div>
 
@@ -219,80 +243,22 @@ Haskellは純粋関数で、数学でいう写像に対応する。
 -->
 
 ---
-class: roomy code-26
+class: code-26
 ---
 
-## 型では、実装が正しく10倍しているかわからない
+## 型では、パーサーが仕様どおりかわからない
 
 ```haskell
-scale :: Score -> Scaled
-scale (Score n) = Scaled (n * 100)
+parseUserId :: String -> Either String UserId
 ```
 
-<div class="code-bubble" style="--col: 32">10と100を間違えたがコンパイルは通る</div>
+実装のうち、正規表現の部分だけ抜き出すと
 
-- 型が保証するのは、`Score` を受け取って `Scaled` を返すということだけ
-- 全ての入力で正しく振る舞うか(写像として正しいか)は、型だけではわからない
+```haskell
+"[A-Z]{2}[0-9]{4}"
+```
 
-<!--
-型だけでは、写像として正しいかを表現できない。
--->
-
----
-class: code-18
----
-
-## テストで10倍していることをチェックする
-
-境界値テストで以下をチェックする
-
-<div class="boundary-table">
-
-| 入力 | 期待 | 結果 |
-| --- | --- | --- |
-| `Score 0` | `Scaled 0` | `Scaled 0` |
-| `Score 100` | `Scaled 1000` | `Scaled 10000` 💥 |
-
-</div>
-
-**単調**な関数なら、**境界値テスト**で十分なことが多い
-
-<div class="wiggly">
-<svg viewBox="0 0 440 210" width="440" height="210" role="img" aria-label="途中で飛んだり跳ねたりする非連続なグラフのイメージ">
-  <defs>
-    <marker id="axis-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M 0 0 L 10 5 L 0 10 z" style="fill: #000" />
-    </marker>
-  </defs>
-  <line x1="30" y1="185" x2="425" y2="185" class="axis" />
-  <line x1="30" y1="185" x2="30" y2="10" class="axis" />
-  <path d="M 40 150 C 60 120, 75 165, 95 130 S 120 70, 135 95" class="curve" />
-  <path d="M 135 40 C 150 55, 160 20, 180 60 S 200 150, 215 120" class="curve" />
-  <path d="M 215 170 L 235 160 C 250 150, 255 30, 270 35 C 280 38, 285 160, 300 140" class="curve" />
-  <path d="M 300 75 C 320 60, 330 110, 350 90 S 380 30, 410 60" class="curve" />
-  <circle cx="135" cy="95" r="5" class="dot-open" />
-  <circle cx="135" cy="40" r="5" class="dot-closed" />
-  <circle cx="215" cy="120" r="5" class="dot-open" />
-  <circle cx="215" cy="170" r="5" class="dot-closed" />
-  <circle cx="300" cy="140" r="5" class="dot-open" />
-  <circle cx="300" cy="75" r="5" class="dot-closed" />
-</svg>
-<div class="wiggly-msg">境界がわからない時は?</div>
-</div>
-
-<!--
-単調な関数なら端を押さえればよいが、境界がどこかわからないときはどうする?
--->
-
----
-class: roomy code-19
----
-
-## 境界がわかりにくい例: 正規表現
-
-<pre class="code-manual"><code><span class="t-fn">parseUserId</span> s
-  <span class="t-op">|</span> s <span class="t-op">=~</span> <span class="err-box"><span class="t-str">"[A-Z]{2}[0-9]{4}"</span></span> <span class="t-op">=</span> <span class="t-con">Right</span> (<span class="t-con">UserId</span> s)  <span class="t-cm">-- ^ と $ を書き忘れた!</span>
-  <span class="t-op">|</span> otherwise               <span class="t-op">=</span> <span class="t-con">Left</span> (<span class="t-str">"invalid user id: "</span> <span class="t-op">++</span> s)</code></pre>
+<div class="code-bubble" style="--col: 1">^ と $ を書き忘れたがコンパイルは通る</div>
 
 <div class="mismatch-table">
 
@@ -305,19 +271,28 @@ class: roomy code-19
 
 </div>
 
+<!--
+型が保証するのは、StringからEither String UserIdを返すことだけ。
+全ての入力で正しく振る舞うかは、型だけではわからない。
+-->
+
 ---
 class: roomy roomy-xl
 ---
 
-## 型でユーザIDで求められる性質を表現したい
+## 型でユーザIDの仕様を表現してコンパイラにチェックさせたい
 
 <div class="flow">
   <div class="flow-box">ユーザIDの仕様(英大文字2つ+数字4つ)はString型で表現できない</div>
   <svg class="flow-arrow" viewBox="0 0 60 44" aria-hidden="true"><polygon points="18,0 42,0 42,20 58,20 30,44 2,20 18,20" /></svg>
-  <div class="flow-box">パーサーは型で正しさを確かめられない → コンパイラで検証できない</div>
+  <div class="flow-box">パーサーがユーザIDの仕様を満たしているかはテストで担保</div>
   <svg class="flow-arrow" viewBox="0 0 60 44" aria-hidden="true"><polygon points="18,0 42,0 42,20 58,20 30,44 2,20 18,20" /></svg>
-  <div class="flow-box flow-goal">篩型(Refinement Type)ユーザIDを定義する</div>
+  <div class="flow-box flow-goal"><ruby>篩<rt>ふるい</rt></ruby>型(Refinement Type)ユーザIDの仕様を型で表現できないか</div>
 </div>
+
+<PublicImg src="/furui.png" alt="ふるいにかけるイラスト" class="sieve-img" />
+
+<div class="source-link"><a href="https://www.irasutoya.com/2017/04/blog-post_544.html" target="_blank" rel="noopener">出典: いらすとや</a></div>
 
 ---
 class: code-16
@@ -337,6 +312,7 @@ class: code-16
 {-@ type UserIdStr = {v:String | len v == 6} @-}
 ```
 
+<p class="rf-note">6文字でない入力を通すパーサーは<br><strong class="accent-red">コンパイルエラー</strong>に</p>
 
 </div>
 <svg viewBox="0 0 360 400" width="300" height="333" role="img" aria-label="String 全体の集合の中に、6文字の文字列だけの部分集合がある図。小文字始まりの ab1234 も6文字なので部分集合に入り、書式は実装で弾くと吹き出しで示す">
@@ -363,7 +339,7 @@ class: code-16
 class: code-16
 ---
 
-## 他の性質も篩型に寄せる
+## 他の仕様も篩型に寄せる
 
 <div class="refine">
 <div>
@@ -433,7 +409,7 @@ class: code-19
 
 ### テストと異なり、関数が全入力に対して成り立つことを証明できる!
 
--> AIにお任せできる範囲が増える
+-> 型に書いた仕様を人間が確認するだけで、パーサーのふるまいが正しいとわかる
 
 <!--
 実行結果は sample/liquid/UserIdFormat.hs を nix develop .#liquid のシェルで検査したもの。
@@ -451,6 +427,11 @@ class: code-18
 - ソルバーが未対応の外部ライブラリ等が使えない
 - パターンマッチ・比較・`&&`など、論理式に翻訳できる書き方を強制される
 
+<div class="manga">
+  <PublicImg src="/icon.png" alt="発表者のアイコン" class="manga-face" />
+  <div class="manga-bubble">AIに書いてもらえば<br>解決できそう!?</div>
+</div>
+
 <!--
 クセがあるよということだけ話して終わる。
 -->
@@ -460,8 +441,6 @@ class: roomy
 ---
 
 ## まとめ
-
-型で検証できるプログラムの性質
 
 <div class="summary">
 <table class="summary-table">
@@ -480,8 +459,10 @@ class: roomy
 </div>
 </div>
 
-- 型で表現できることが増えるとコンパイラで検証できることが増える!
-- 人間は仕様と型で書いた性質が正しいかをチェックする
+- 型で表現できることが増えるとコンパイラで検証できることが増えて楽できる
+- 人間のやること
+  - 型に書いた性質と仕様が一致しているかを確認する
+  - 仕様が正しいか、足りない仕様を聞き出すコミュニケーション
 
 ---
 layout: center
@@ -497,7 +478,7 @@ class: xmas
 
 <p class="xmas-title">🎄 Merry Christmas & Happy Haskell! 🎄</p>
 
-## (抱負) 来年もHaskellを中心に、よりよい開発手法を探求する
+## 抱負: 来年もHaskellを中心に、よりよい開発手法を探求していく
 
 <div class="profile">
   <div class="profile-id">

@@ -30,25 +30,27 @@
     {
       formatter = forAllSystems treefmtFor;
 
-      devShells = forAllSystems (pkgs: {
-        default = pkgs.mkShell {
-          packages = [
-            (treefmtFor pkgs)
-            (pkgs.haskell.packages.ghc984.ghcWithPackages (ps: [
-              ps.regex-tdfa
-              ps.sqlite-simple
-              ps.hspec
-              ps.QuickCheck
-            ]))
-          ];
-        };
+      devShells = forAllSystems (
+        pkgs:
+        let
+          # Liquid Haskell と同じ GHC を使うため、Haskell は両シェルとも unstable から取る
+          upkgs = nixpkgs-unstable.legacyPackages.${pkgs.system};
+        in
+        {
+          default = pkgs.mkShell {
+            packages = [
+              (treefmtFor pkgs)
+              (upkgs.haskellPackages.ghcWithPackages (ps: [
+                ps.regex-tdfa
+                ps.sqlite-simple
+                ps.hspec
+                ps.QuickCheck
+              ]))
+            ];
+          };
 
-        # Liquid Haskell (GHC プラグイン) + SMT ソルバー z3
-        liquid =
-          let
-            upkgs = nixpkgs-unstable.legacyPackages.${pkgs.system};
-          in
-          pkgs.mkShell {
+          # Liquid Haskell (GHC プラグイン) + SMT ソルバー z3
+          liquid = pkgs.mkShell {
             packages = [
               upkgs.z3
               (upkgs.haskellPackages.ghcWithPackages (ps: [
@@ -57,6 +59,7 @@
               ]))
             ];
           };
-      });
+        }
+      );
     };
 }

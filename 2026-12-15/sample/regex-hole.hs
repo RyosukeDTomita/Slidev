@@ -1,6 +1,6 @@
 {-# OPTIONS_GHC -Wunused-imports #-}
 
---   スライド「非連続だと「境界」がわからない例: 正規表現の穴」
+--   スライド「型では、パーサーが仕様どおりかわからない」
 --   実行: runghc regex-hole.hs
 module Main (main) where
 
