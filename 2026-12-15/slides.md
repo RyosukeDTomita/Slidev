@@ -36,14 +36,47 @@ class: roomy roomy-xl
 
 ## 今日話すこと
 
-- 人間のレビューを減らしたいが、セキュリティは妥協できない
-- <strong class="accent-red">型</strong>で安心して<span class="underline-strong">機械に任せられる範囲を増やす</span>
+<strong class="accent-red">型</strong>で安心して<span class="underline-strong">機械に任せられる範囲を増やす</span>
+
+---
+
+## 例: ユーザの入力をチェックするコードのうち、<br>機械で検証できるのは?
+
+ユーザIDの要件: 英大文字2文字 + 数字4文字
+
+<div class="input-check">
+<svg viewBox="0 0 860 260" width="800" height="242" role="img" aria-label="ユーザがフォームにユーザIDを入力して送信し、サーバーがその入力を検証する図">
+  <defs>
+    <marker id="ic-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" style="fill: #000" />
+    </marker>
+  </defs>
+  <!-- ユーザ -->
+  <circle cx="80" cy="80" r="32" class="ic-line" />
+  <path d="M 20 190 C 20 130, 140 130, 140 190 Z" class="ic-line" />
+  <text x="80" y="232" class="ic-label">ユーザ</text>
+  <!-- 入力フォーム -->
+  <rect x="190" y="70" width="230" height="110" rx="8" class="ic-line" />
+  <text x="305" y="105" class="ic-small">ユーザID</text>
+  <rect x="215" y="120" width="180" height="42" rx="4" class="ic-field" />
+  <text x="305" y="150" class="ic-code">AB1234</text>
+  <text x="305" y="232" class="ic-label">入力</text>
+  <!-- 送信 -->
+  <line x1="435" y1="125" x2="565" y2="125" class="ic-arrow" />
+  <text x="500" y="110" class="ic-small">送信</text>
+  <!-- サーバー -->
+  <rect x="580" y="40" width="200" height="50" rx="6" class="ic-line" />
+  <rect x="580" y="100" width="200" height="50" rx="6" class="ic-line" />
+  <rect x="580" y="160" width="200" height="40" rx="6" class="ic-check" />
+  <text x="680" y="187" class="ic-small ic-bold">検証する</text>
+  <text x="680" y="232" class="ic-label">サーバー</text>
+</svg>
+</div>
 
 ---
 
 ## バリデーションは、チェック済みであるかわかりにくい
 
-<div class="diagram-side">
 <div class="diagram-full">
 
 ```mermaid {scale: 1.15}
@@ -60,11 +93,9 @@ sequenceDiagram
 ```
 
 </div>
-<div class="side-bubbles">
-  <div class="side-bubble">検証済みか?<br>コードを辿らないと<br>わからない</div>
-  <div class="side-bubble">Serviceで値が<br>変わったかも?<br>→ 再チェックすべき?</div>
-</div>
-</div>
+
+<MermaidBubble actor="S" at="i2" :tip-dy="-70" :top="20" text="検証済みか?\nコードを辿らないと\nわからない" />
+<MermaidBubble actor="S" at="i2" :tip-dy="-12" :top="160" text="Serviceで値が\n変わったかも?\n→ 再チェックすべき?" />
 
 <!--
 きちんと図を説明する
@@ -88,24 +119,19 @@ class: code-19
 
 ## Parse, don't validate
 
-- パースされていることを型によって保証する(イミュータブルが前提)
-  - (バリデーションはチェック済みという情報が残らない)
+パーサーを通った後に型を変える
 
-```haskell
-module UserId (UserId, parseUserId, unUserId) where -- コンストラクタは非公開
-
-newtype UserId = UserId String
-
-parseUserId :: String -> Either String UserId
-parseUserId s
-  | s =~ "^[A-Z]{2}[0-9]{4}$" = Right (UserId s)
-  | otherwise                 = Left ("invalid user id: " ++ s)
-
-```
-
-<div class="typed-sig">
-<pre><code>suspendAccount :: <span class="type-box">UserId</span> -> IO ()</code></pre>
-<span class="type-note">← チェック済みなのが型からわかる</span>
+<div class="parse-flow">
+  <div class="pf-in"><code>"AB1234"</code><span class="pf-type">String</span></div>
+  <div class="pf-arrow">⟶</div>
+  <div class="pf-parser">parseUserId</div>
+  <div class="pf-arrow">⟶</div>
+  <div class="pf-out pf-ok"><code>"AB1234"</code><span class="pf-type">UserId</span></div>
+  <div class="pf-in"><code>"ab1234"</code><span class="pf-type">String</span></div>
+  <div class="pf-arrow">⟶</div>
+  <div class="pf-parser">parseUserId</div>
+  <div class="pf-arrow">⟶</div>
+  <div class="pf-out pf-ng"><span class="pf-type">条件を満たさないことを示す型</span></div>
 </div>
 
 <div class="source-link"><a href="https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/" target="_blank" rel="noopener">出典: https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/</a></div>
@@ -118,7 +144,7 @@ Haskellはデフォルトでイミュータブルだが、イミュータブル�
 
 ---
 
-## チェックは境界で1回だけになった
+## パーサーを通過済みか型を見るだけで分かる
 
 <div class="diagram-full">
 
@@ -132,13 +158,13 @@ sequenceDiagram
     U->>C: uid :: String
     C->>C: parseUserId uid
     C->>S: uid :: UserId
-    Note over S,D: UserId なので<br/>検証済みと<br/>型でわかる
     S->>D: uid :: UserId
 ```
 
 </div>
 
 <MermaidHighlight text="UserId" />
+<MermaidBubble actor="S" at="i2" :tip-dy="10" :top="120" text="UserId なので\n検証済みと\n型でわかる" />
 
 レビュー範囲が少なくなってハッピー😄
 
@@ -149,11 +175,11 @@ class: text-center
 
 次にやりたくなるのは
 
-# パーサーが正しいことをどう保証する?
+# パーサーが正しいく振る舞うことをどう保証する?
 
 ---
 
-## Haskellの関数は型から型への写像である
+## 関数は範囲内すべての入力において正しく振る舞ってほしい
 
 <div class="set-map">
 <svg viewBox="0 0 860 400" width="731" height="340" role="img" aria-label="0〜100 の集合を 10 倍して 0〜1000 の集合へ写す図">
@@ -193,18 +219,17 @@ Haskellは純粋関数で、数学でいう写像に対応する。
 -->
 
 ---
-class: roomy code-20
+class: roomy code-26
 ---
 
-## 型だけでは、値の関係はわからない
+## 型では、実装が正しく10倍しているかわからない
 
 ```haskell
-newtype Score  = Score Int -- 0 .. 100
-newtype Scaled = Scaled Int -- 0 .. 1000
-
 scale :: Score -> Scaled
-scale (Score n) = Scaled (n * 100)  -- 10と100を間違えたが型検査は通る
+scale (Score n) = Scaled (n * 100)
 ```
+
+<div class="code-bubble" style="--col: 32">10と100を間違えたがコンパイルは通る</div>
 
 - 型が保証するのは、`Score` を受け取って `Scaled` を返すということだけ
 - 全ての入力で正しく振る舞うか(写像として正しいか)は、型だけではわからない
@@ -217,14 +242,18 @@ scale (Score n) = Scaled (n * 100)  -- 10と100を間違えたが型検査は通
 class: code-18
 ---
 
-## じゃあ、テストを書こう
+## テストで10倍していることをチェックする
 
-```haskell
-spec :: Spec
-spec = describe "scale" $ do
-  it "下限" $ unScaled (scale (score 0))   `shouldBe` 0
-  it "上限" $ unScaled (scale (score 100)) `shouldBe` 1000  -- 3000 で落ちる
-```
+境界値テストで以下をチェックする
+
+<div class="boundary-table">
+
+| 入力 | 期待 | 結果 |
+| --- | --- | --- |
+| `Score 0` | `Scaled 0` | `Scaled 0` |
+| `Score 100` | `Scaled 1000` | `Scaled 10000` 💥 |
+
+</div>
 
 **単調**な関数なら、**境界値テスト**で十分なことが多い
 
@@ -259,7 +288,7 @@ spec = describe "scale" $ do
 class: roomy code-19
 ---
 
-## 非連続だと「境界」がわからない例: 正規表現の穴
+## 境界がわかりにくい例: 正規表現
 
 <pre class="code-manual"><code><span class="t-fn">parseUserId</span> s
   <span class="t-op">|</span> s <span class="t-op">=~</span> <span class="err-box"><span class="t-str">"[A-Z]{2}[0-9]{4}"</span></span> <span class="t-op">=</span> <span class="t-con">Right</span> (<span class="t-con">UserId</span> s)  <span class="t-cm">-- ^ と $ を書き忘れた!</span>
@@ -276,54 +305,18 @@ class: roomy code-19
 
 </div>
 
-文字列の集合には「端」がないので、境界値テストが効かない
-
----
-class: code-16
----
-
-## (Property Based Testing: ランダムな値で大量にテスト)
-
-```haskell
-import Test.QuickCheck
-
--- | isUserIdFmt: 先頭2文字が英大文字、残り4文字が数字か判定
-prop_userIdFmt :: Property
-prop_userIdFmt = forAllShrink genCandidate shrink $ \s ->
-  case parseUserId s of
-    Right uid -> isUserIdFmt (unUserId uid) === True
-    Left _    -> property True
-
--- 正しい断片とゴミを混ぜた文字列を生成する
-genCandidate :: Gen String
-genCandidate = concat <$> listOf (elements ["AB", "12", "34", "x", "'", " "])
-```
-
-```text
-ghci> quickCheck prop_userIdFmt
-*** Failed! Falsified (after 9 tests and 7 shrinks):
-"AA1111a"
-False /= True
-```
-
-- 具体例ではなく**性質**を書く → 入力は QuickCheck が考えてくれる
-
-<!--
-テストで頑張ってもよいが、全入力に対して保証はできない。
--->
-
 ---
 class: roomy roomy-xl
 ---
 
-## 型で`uid`に求められる性質を表現できないか?
+## 型でユーザIDで求められる性質を表現したい
 
 <div class="flow">
-  <div class="flow-box">HaskellのString型は値に対する性質(文字数・書式)を表現できない</div>
+  <div class="flow-box">ユーザIDの仕様(英大文字2つ+数字4つ)はString型で表現できない</div>
   <svg class="flow-arrow" viewBox="0 0 60 44" aria-hidden="true"><polygon points="18,0 42,0 42,20 58,20 30,44 2,20 18,20" /></svg>
-  <div class="flow-box">実行時チェックで落とすしかない → コンパイラで検証できない</div>
+  <div class="flow-box">パーサーは型で正しさを確かめられない → コンパイラで検証できない</div>
   <svg class="flow-arrow" viewBox="0 0 60 44" aria-hidden="true"><polygon points="18,0 42,0 42,20 58,20 30,44 2,20 18,20" /></svg>
-  <div class="flow-box flow-goal">篩型(Refinement Type)を導入して解決する</div>
+  <div class="flow-box flow-goal">篩型(Refinement Type)ユーザIDを定義する</div>
 </div>
 
 ---
@@ -338,17 +331,12 @@ class: code-16
 - 既存の型に述語(論理式)を付ける
 - `{v: 型名 | 満たすべき条件}`
 
-例: 6文字の`String`の型`UserIdStr`
+ユーザIDが6文字であることを示す型
 
 ```haskell
 {-@ type UserIdStr = {v:String | len v == 6} @-}
-
-{-@ parseUserId :: String -> Either String UserIdStr @-}
-parseUserId :: String -> Either String String
-parseUserId s
-  | length s == 6 && s =~ "^[A-Z]{2}[0-9]{4}$" = Right s
-  | otherwise = Left ("invalid: " ++ s)
 ```
+
 
 </div>
 <svg viewBox="0 0 360 400" width="300" height="333" role="img" aria-label="String 全体の集合の中に、6文字の文字列だけの部分集合がある図。小文字始まりの ab1234 も6文字なので部分集合に入り、書式は実装で弾くと吹き出しで示す">
@@ -380,6 +368,8 @@ class: code-16
 <div class="refine">
 <div>
 
+英大文字2つ+数字4つにだけTrueを返す
+
 ```haskell
 {-@ reflect isUserIdFmt @-}
 isUserIdFmt :: String -> Bool
@@ -388,19 +378,14 @@ isUserIdFmt [a, b, c, d, e, f] =
     && isDigitC d && isDigitC e && isDigitC f
 isUserIdFmt _ = False
 ```
+上の制約を満たす型を`UserIDStr`とする
 
 ```haskell
 {-@ type UserIdStr = {v:String | isUserIdFmt v} @-}
-{-@ parseUserId :: String -> Either String UserIdStr @-}
-parseUserId :: String -> Either String String
-parseUserId s
-  | isUserIdFmt s = Right s
-  | otherwise     = Left ("invalid: " ++ s)
 ```
-- 文字数6文字
-- 先頭2文字が英大文字で残り4文字が数字の文字列
 
-ことを型で保証!
+ユーザIDの仕様を型で表現できた。
+
 
 </div>
 <svg viewBox="0 0 360 440" width="300" height="367" role="img" aria-label="String の中に6文字の集合があり、その中に書式を満たす集合がある図。小文字始まりの ab1234 は6文字だが書式の集合から外れる">
@@ -429,22 +414,22 @@ class: code-19
 
 ## 篩型で書いた性質はSMTソルバーで検証できる
 
-```haskell
-{-@ type UserIdStr = {v:String | isUserIdFmt v} @-}
-{-@ parseUserId :: String -> Either String UserIdStr @-}
-parseUserId :: String -> Either String String
-parseUserId s
-  | isUserIdFmt s = Right s
-  | otherwise     = Left ("invalid: " ++ s)
-```
-
-```text
-$ ghc -fno-code liquid/UserIdFormat.hs
-[1 of 1] Compiling UserIdFormat     ( liquid/UserIdFormat.hs, nothing )
-
-**** LIQUID: SAFE (4 constraints checked) ****
-```
-<br>
+<div class="verify-compare">
+  <div class="vc-panel">
+    <div class="vc-title">テスト</div>
+    <div class="vc-grid">
+      <span v-for="i in 48" :key="i" :class="[3, 20, 41].includes(i) ? 'vc-ok' : 'vc-unknown'">{{ [3, 20, 41].includes(i) ? '✓' : '?' }}</span>
+    </div>
+    <div class="vc-caption">選んだ入力だけ確認</div>
+  </div>
+  <div class="vc-panel vc-smt">
+    <div class="vc-title">SMTソルバー</div>
+    <div class="vc-grid">
+      <span v-for="i in 48" :key="i" class="vc-ok">✓</span>
+    </div>
+    <div class="vc-caption">∀s. 全入力をまとめて確認</div>
+  </div>
+</div>
 
 ### テストと異なり、関数が全入力に対して成り立つことを証明できる!
 
@@ -463,28 +448,8 @@ class: code-18
 
 ## 制約: ソルバーが分かる書き方をする必要がある
 
-<span style="color: #c0392b; font-weight: 700">✗</span> **`isUserIdFmt`を正規表現で定義すると証明できない**
-
-```haskell
-{-@ reflect isUserIdFmt @-}
-isUserIdFmt :: String -> Bool
-isUserIdFmt s = s =~ "^[A-Z]{2}[0-9]{4}$" -- 通らない
-```
-
-- ライブラリの関数(`=~`)は、ソルバーにとって中身のわからない関数
+- ソルバーが未対応の外部ライブラリ等が使えない
 - パターンマッチ・比較・`&&`など、論理式に翻訳できる書き方を強制される
-
-<span style="color: #c0392b; font-weight: 700">✗</span> **`UserIdStr`の値はパーサーを通して得る必要がある**
-
-```haskell
-{-@ ng :: UserIdStr @-}
-ng = "AB1234" -- 通らない
-```
-
-```haskell
-{-@ ok :: Either String UserIdStr @-}
-ok = parseUserId "AB1234" -- パーサー経由なら通る
-```
 
 <!--
 クセがあるよということだけ話して終わる。

@@ -214,11 +214,48 @@
 .slidev-layout.code-26 { --slidev-code-font-size: 26px; }
 
 /* 図の右に、図の外から吹き出しを出す(しっぽは左の図を指す) */
-.diagram-side { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; align-items: end; margin-top: 1.5rem; }
-.diagram-side .diagram-full { justify-content: flex-start; margin-left: -60px; } /* Mermaid の SVG は左に余白を持つので詰める */
-.side-bubbles { display: flex; flex-direction: column; gap: 18px; margin-bottom: 0.5rem; }
-.side-bubble { position: relative; background: #fff5ad; border: 2px solid #000; border-radius: 12px; padding: 8px 14px; font-size: 20px; line-height: 1.45; white-space: nowrap; }
-.side-bubble::before,
-.side-bubble::after { content: ""; position: absolute; top: 50%; transform: translateY(-50%); border-style: solid; }
-.side-bubble::before { left: -18px; border-width: 10px 18px 10px 0; border-color: transparent #000 transparent transparent; }
-.side-bubble::after { left: -14px; border-width: 8px 15px 8px 0; border-color: transparent #fff5ad transparent transparent; }
+
+/* Parse, don't validate: String がパーサーを通ると UserId になる / 失敗すると Left になる流れ */
+.parse-flow { display: grid; grid-template-columns: auto auto auto auto auto; align-items: center; justify-content: center; gap: 1.2rem 1rem; margin-top: 1.5rem; }
+.parse-flow .pf-in,
+.parse-flow .pf-out { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0.5rem 1rem; border: 2px solid #000; border-radius: 6px; font-size: 24px; }
+.parse-flow .pf-type { font-size: 20px; color: #555; }
+.parse-flow .pf-ok .pf-type { color: #c0392b; font-weight: 700; }
+.parse-flow .pf-ng .pf-type { color: #000; }
+.parse-flow .pf-parser { padding: 0.6rem 1rem; background: #002b36; color: #fff; border-radius: 6px; font-family: var(--slidev-code-font-family, monospace); font-size: 24px; }
+.parse-flow .pf-arrow { font-size: 32px; font-weight: 700; }
+
+/* 境界値テストの表: 期待と結果が食い違うセルを赤字にする */
+.boundary-table { margin: 0.6rem 0; }
+.boundary-table tbody tr:last-child td:last-child,
+.boundary-table tbody tr:last-child td:last-child code { color: #c0392b; font-weight: 700; }
+
+/* テスト(一部の入力)と SMT ソルバー(全入力)の検証範囲を並べて比べる */
+.verify-compare { display: flex; justify-content: center; gap: 3rem; margin: 1rem 0; }
+.vc-panel { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 0.8rem 1.2rem; border: 2px solid #000; border-radius: 8px; }
+.vc-smt { background: #fffbe0; }
+.vc-title { font-size: 24px; font-weight: 700; }
+.vc-grid { display: grid; grid-template-columns: repeat(12, 26px); gap: 4px; }
+.vc-grid span { width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 50%; font-size: 18px; font-weight: 700; }
+.vc-grid .vc-ok { background: #2e8b57; color: #fff; }
+.vc-grid .vc-unknown { background: #ddd; color: #888; }
+.vc-caption { font-size: 20px; }
+
+/* ユーザがユーザIDを入力し、サーバーが検証する図 */
+.input-check { display: flex; justify-content: center; margin-top: 1.5rem; }
+.input-check svg { max-width: 100%; height: auto; }
+.input-check .ic-line { fill: #fff; stroke: #000; stroke-width: 2.5px; }
+.input-check .ic-field { fill: #fff; stroke: #555; stroke-width: 2px; }
+.input-check .ic-check { fill: #fff5ad; stroke: #000; stroke-width: 2px; }
+.input-check .ic-arrow { stroke: #000; stroke-width: 3px; marker-end: url(#ic-arrow); }
+.input-check .ic-label { font-size: 26px; font-weight: 700; text-anchor: middle; }
+.input-check .ic-small { font-size: 22px; text-anchor: middle; }
+.input-check .ic-bold { font-weight: 700; }
+.input-check .ic-code { font-size: 24px; text-anchor: middle; font-family: var(--slidev-code-font-family, monospace); }
+
+/* コードの特定の列を指す吹き出し。style="--col: N" で、しっぽの先をコードの N 文字目に合わせる */
+.code-bubble { position: relative; display: inline-block; margin: 4px 0 0.8rem calc(var(--col) * 0.6 * var(--slidev-code-font-size) - 24px); background: #fff5ad; border: 2px solid #000; border-radius: 12px; padding: 8px 14px; font-size: 22px; line-height: 1.45; white-space: nowrap; }
+.code-bubble::before,
+.code-bubble::after { content: ""; position: absolute; border-style: solid; }
+.code-bubble::before { top: -18px; left: 14px; border-width: 0 10px 18px 10px; border-color: transparent transparent #000 transparent; }
+.code-bubble::after { top: -14px; left: 16px; border-width: 0 8px 15px 8px; border-color: transparent transparent #fff5ad transparent; }

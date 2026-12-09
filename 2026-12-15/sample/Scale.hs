@@ -20,7 +20,7 @@ score :: Int -> Score
 score n = either error id $ parseScore n
 
 scale :: Score -> Scaled
-scale (Score n) = Scaled $ n * 30 -- ミス! でも型検査は通る
+scale (Score n) = Scaled $ n * 100 -- 10と100を間違えたがコンパイルは通る
 
 unScaled :: Scaled -> Int
 unScaled (Scaled n) = n

@@ -26,7 +26,7 @@ nix develop   # direnv を使っている場合は不要
 
 runghc sql-injection.hs        # SQLインジェクションで全件が返る
 runghc parse-dont-validate.hs  # UserId.hs を使い、境界で1回だけパースする
-runghc scale-spec.hs           # Scale.hs のテスト。上限が 3000 で落ちる
+runghc scale-spec.hs           # Scale.hs のテスト。上限が 10000 で落ちる
 runghc regex-hole.hs           # ^ と $ の書き忘れで不正な入力が通る
 runghc quickcheck.hs           # 反例が見つかって最小まで縮められる (反例は実行ごとに変わる)
 ```
