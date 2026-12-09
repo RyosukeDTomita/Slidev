@@ -13,14 +13,17 @@ seoMeta:
 mdc: true
 ---
 
-# 型から始める入力チェック
+# 型から始める入力チェック 
 
-<p class="cover-event"><a href="https://yokohama-agile.connpass.com/event/413785/" target="_blank" rel="noopener">横浜アジャイル #7</a> LT</p>
-
+## with Haskell
 
 <div class="cover-author">
   <span>sigma (Ryosuke Tomita)</span>
 </div>
+
+<p class="cover-event"><a href="https://yokohama-agile.connpass.com/event/413785/" target="_blank" rel="noopener">横浜アジャイル #7</a> LT</p>
+
+
 
 <figure class="qr cover-qr">
   <PublicImg src="/material.png" alt="発表資料のQRコード" />
@@ -34,33 +37,13 @@ class: roomy roomy-xl
 ## 今日話すこと
 
 - 人間のレビューを減らしたいが、セキュリティは妥協できない
-- 入力チェックを例に、<strong class="accent-red">型</strong>で安心して<span class="underline-strong">機械に任せられる範囲を増やす</span>
-  - サンプルコードは、Haskellを使う
-
----
-class: roomy code-24
----
-
-## 入力チェックしないのはまずい!
-
-```haskell
-getUser :: Connection -> String -> IO [User]
-getUser conn uid =
-  query_ conn $ fromString $
-    "SELECT * FROM users WHERE id = '" ++ uid ++ "'"
-```
-
-`uid` に `' OR '1'='1` を渡すと、
-
-```sql
-SELECT * FROM users WHERE id = '' OR '1'='1'
-```
-常に真になり、全件が返る(SQLインジェクション)
+- <strong class="accent-red">型</strong>で安心して<span class="underline-strong">機械に任せられる範囲を増やす</span>
 
 ---
 
 ## バリデーションは、チェック済みであるかわかりにくい
 
+<div class="diagram-side">
 <div class="diagram-full">
 
 ```mermaid {scale: 1.15}
@@ -73,16 +56,18 @@ sequenceDiagram
     U->>C: uid :: String
     C->>C: isValidUserId uid
     C->>S: uid :: String
-    Note over S,D: 検証済みか?<br/>コードを辿らないと<br/>わからない
-    Note over S,D: Serviceで値が<br/>変わったかも?<br/>→ 再検証すべき?
     S->>D: uid :: String
 ```
 
 </div>
+<div class="side-bubbles">
+  <div class="side-bubble">検証済みか?<br>コードを辿らないと<br>わからない</div>
+  <div class="side-bubble">Serviceで値が<br>変わったかも?<br>→ 再チェックすべき?</div>
+</div>
+</div>
 
 <!--
-型が String のままだと、「この String はチェック済みか?」をコンパイラが判定できない。
-イミュータブルでない場合にはServiceで値が加工されていないかも気になる -> レビュー負荷が大
+きちんと図を説明する
 -->
 
 ---
@@ -103,7 +88,6 @@ class: code-19
 
 ## Parse, don't validate
 
-- パーサー: 構造化されてない入力を受け取り、より構造化された出力を生成する関数のこと
 - パースされていることを型によって保証する(イミュータブルが前提)
   - (バリデーションはチェック済みという情報が残らない)
 
@@ -325,9 +309,7 @@ False /= True
 - 具体例ではなく**性質**を書く → 入力は QuickCheck が考えてくれる
 
 <!--
-さっと飛ばす。
-性質をテストに書いて、ランダムな値で大量にテストする手法があるらしい。
-失敗したら最小の反例まで縮めてくれる(shrinkという機能もあるらしい)
+テストで頑張ってもよいが、全入力に対して保証はできない。
 -->
 
 ---
@@ -481,7 +463,7 @@ class: code-18
 
 ## 制約: ソルバーが分かる書き方をする必要がある
 
-**✗ `isUserIdFmt`を正規表現で定義すると証明できない**
+<span style="color: #c0392b; font-weight: 700">✗</span> **`isUserIdFmt`を正規表現で定義すると証明できない**
 
 ```haskell
 {-@ reflect isUserIdFmt @-}
@@ -491,9 +473,8 @@ isUserIdFmt s = s =~ "^[A-Z]{2}[0-9]{4}$" -- 通らない
 
 - ライブラリの関数(`=~`)は、ソルバーにとって中身のわからない関数
 - パターンマッチ・比較・`&&`など、論理式に翻訳できる書き方を強制される
-  - (関数型に多少慣れていないと読みにくいかも)
 
-**✗`UserIdStr`の値はパーサーを通して得る必要がある**
+<span style="color: #c0392b; font-weight: 700">✗</span> **`UserIdStr`の値はパーサーを通して得る必要がある**
 
 ```haskell
 {-@ ng :: UserIdStr @-}
@@ -551,7 +532,7 @@ class: xmas
 
 <p class="xmas-title">🎄 Merry Christmas & Happy Haskell! 🎄</p>
 
-## (抱負) 来年もHaskellを中心に計算理論と数学をやっていく
+## (抱負) 来年もHaskellを中心に、よりよい開発手法を探求する
 
 <div class="profile">
   <div class="profile-id">

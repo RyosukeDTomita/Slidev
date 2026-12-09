@@ -212,3 +212,13 @@
 .slidev-layout.code-24 { --slidev-code-font-size: 24px; }
 .slidev-layout.code-25 { --slidev-code-font-size: 25px; }
 .slidev-layout.code-26 { --slidev-code-font-size: 26px; }
+
+/* 図の右に、図の外から吹き出しを出す(しっぽは左の図を指す) */
+.diagram-side { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; align-items: end; margin-top: 1.5rem; }
+.diagram-side .diagram-full { justify-content: flex-start; margin-left: -60px; } /* Mermaid の SVG は左に余白を持つので詰める */
+.side-bubbles { display: flex; flex-direction: column; gap: 18px; margin-bottom: 0.5rem; }
+.side-bubble { position: relative; background: #fff5ad; border: 2px solid #000; border-radius: 12px; padding: 8px 14px; font-size: 20px; line-height: 1.45; white-space: nowrap; }
+.side-bubble::before,
+.side-bubble::after { content: ""; position: absolute; top: 50%; transform: translateY(-50%); border-style: solid; }
+.side-bubble::before { left: -18px; border-width: 10px 18px 10px 0; border-color: transparent #000 transparent transparent; }
+.side-bubble::after { left: -14px; border-width: 8px 15px 8px 0; border-color: transparent #fff5ad transparent transparent; }
