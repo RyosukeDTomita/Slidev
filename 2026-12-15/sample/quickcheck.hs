@@ -1,6 +1,6 @@
 {-# OPTIONS_GHC -Wunused-imports #-}
 
---   スライド「Property Based Testing: ランダムな値で大量にテスト」
+--   スライド「(Property Based Testing: ランダムな値で大量にテスト)」
 --   実行: runghc quickcheck.hs  (反例は実行ごとに変わる)
 module Main (main) where
 

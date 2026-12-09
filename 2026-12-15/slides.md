@@ -40,8 +40,9 @@ mdc: true
 ## 今日話すこと: AIにお任せしたいが、情報漏洩は怖い
 
 - レビューを減らしたい ≠ セキュリティを妥協してよい
-- ユーザから入力される値を機械でどうチェックするか?
-- Haskellというプログラミング言語と一緒に型という視点で考える
+- 型という視点で考えるとAIに任せられる範囲が増えそう
+  - 例として入力チェックについて取り上げる
+  - サンプルコードは、Haskellを使う
 
 ---
 
@@ -90,6 +91,7 @@ sequenceDiagram
 
 <!--
 型が String のままだと、「この String はチェック済みか?」をコンパイラが判定できない。
+イミュータブルでない場合にはServiceで値が加工されていないかも気になる -> レビュー負荷が大
 -->
 
 ---
@@ -136,6 +138,7 @@ unUserId (UserId s) = s
 
 <!--
 Parse, don't validateは関数型で言われている概念。
+Haskellはデフォルトでイミュータブルだが、イミュータブルじゃないと完全には保証できなさそう
 境界でバリデーションしつつ、イミュータブルを前提にすれば型に入力チェック済みという情報が残る。
 -->
 
@@ -169,6 +172,8 @@ sequenceDiagram
 layout: center
 class: text-center
 ---
+
+次にやりたくなるのは
 
 # パーサーが正しいことをどう保証する?
 
@@ -204,13 +209,16 @@ class: text-center
 </svg>
 </div>
 
+<div class="source-link"><a href="https://qiita.com/sigma_devsecops/items/bffb63600a1d5508e1ea" target="_blank" rel="noopener">(厳密にはボトムがある): https://qiita.com/sigma_devsecops/items/bffb63600a1d5508e1ea</a></div>
+
 <!--
-Haskellの関数はすべて純粋関数なので、集合から集合への写像である。
+Haskellの関数は純粋(同じ入力には必ず同じ出力)なので、型を集合、関数を集合から集合への写像とみなせる。
+(厳密には、errorや無限ループで値を返さない入力があり、ボトムを考慮する必要があるが、自分の1日目のアドカレ参照)
 -->
 
 ---
 
-## 値同士の関係が型から見えない
+## 値同士の関係が型からは見えない
 
 ```haskell
 newtype Score  = Score Int   -- 0〜100 (parseScore で保証)
@@ -303,7 +311,7 @@ spec = describe "scale" $ do
 
 ---
 
-## Property Based Testing: ランダムな値で大量にテスト
+## (Property Based Testing: ランダムな値で大量にテスト)
 
 ```haskell
 import Test.QuickCheck
@@ -330,6 +338,7 @@ False /= True
 - 具体例ではなく**性質**を書く → 入力は QuickCheck が考えてくれる
 
 <!--
+性質をテストに書いて、ランダムな値で大量にテストする手法があるらしい。
 失敗したら最小の反例まで縮めてくれる(shrinkという機能もあるらしい)
 -->
 
@@ -347,52 +356,71 @@ parseUserId s
   | otherwise                 = Left ("invalid user id: " ++ s)
 ```
 
+(値を生成する際にチェックする(スマートコンストラクタ)は割愛)
+
 <!--
 -->
 
 ---
+layout: center
+class: text-center
+---
 
-## 篩型(Refinement Type)で書式を表現する
+# 篩型(Refinement Type)を導入する
+
+---
+
+## 篩型(Refinement Type)で文字数チェックを型に寄せる
 
 <div class="refine">
 <div>
 
 - 既存の型に述語(論理式)を付ける
-- `{v:String | isUserIdFmt v}`
-    - 先頭2文字が英大文字、<br>残り4文字が数字の`String`だけ
+- `{v: 型名 | 満たすべき条件}`
+
+例: 6文字の`String`の型`UserIdStr`
 
 ```haskell
-{-@ reflect isUserIdFmt @-}
-isUserIdFmt :: String -> Bool
-isUserIdFmt [a, b, c, d, e, f] =
-  isUpperC a && isUpperC b && isDigitC c
-    && isDigitC d && isDigitC e && isDigitC f
-isUserIdFmt _ = False
+{-@ type UserIdStr = {v:String | len v == 6} @-}
+
+{-@ parseUserId :: String -> Either String UserIdStr @-}
+parseUserId :: String -> Either String String
+parseUserId s
+  | length s == 6 && s =~ "^[A-Z]{2}[0-9]{4}$" = Right s
+  | otherwise = Left ("invalid: " ++ s)
 ```
 
+- 文字数6文字は型レベルで保証する
+- (先頭2文字が英大文字で残り4文字が数字の文字列という性質は
+<br>実装で担保)
+
 </div>
-<svg viewBox="0 0 380 330" width="380" height="330" role="img" aria-label="String 全体の集合の中に、英大文字2文字と数字4文字からなる文字列だけの部分集合がある図">
+<svg viewBox="0 0 380 330" width="260" height="226" role="img" aria-label="String 全体の集合の中に、6文字の文字列だけの部分集合がある図">
   <ellipse cx="190" cy="170" rx="180" ry="150" class="rf-outer" />
   <text x="190" y="50" class="rf-label">String</text>
   <text x="95" y="100" class="rf-elem">""</text>
   <text x="285" y="95" class="rf-elem">"hello"</text>
-  <text x="130" y="280" class="rf-elem">"xxxxxx"</text>
-  <text x="250" y="280" class="rf-elem">"xAB1234"</text>
+  <text x="120" y="280" class="rf-elem">"AB123"</text>
+  <text x="255" y="280" class="rf-elem">"xAB1234"</text>
   <ellipse cx="190" cy="175" rx="115" ry="70" class="rf-inner" />
-  <text x="190" y="150" class="rf-label rf-accent">isUserIdFmt v</text>
+  <text x="190" y="150" class="rf-label rf-accent">len v == 6</text>
   <text x="190" y="190" class="rf-elem">"AB1234"</text>
-  <text x="190" y="220" class="rf-elem">"ZZ0000"</text>
+  <text x="190" y="220" class="rf-elem">"ZZ8888"</text>
 </svg>
 </div>
 
 <!--
+文字数のチェックを実行時ではなく型(コンパイル時)に寄せられる。
+文字の性質(英大文字・数字)は一旦正規表現で担保する。
+=~ の結果はソルバーにはわからないので、length s == 6 を書き忘れるとコンパイルエラーになる。
 -->
 
 ---
 
-## 篩型はSMTソルバーで検証可能
+## 他の性質を篩型に寄せる
 
-Liquid Haskellの例
+<div class="refine">
+<div>
 
 ```haskell
 {-@ reflect isUserIdFmt @-}
@@ -405,18 +433,98 @@ isUserIdFmt _ = False
 
 ```haskell
 {-@ type UserIdStr = {v:String | isUserIdFmt v} @-}
-
 {-@ parseUserId :: String -> Either String UserIdStr @-}
 parseUserId :: String -> Either String String
 parseUserId s
-  | length s == 6 = Right s  -- 長さしか確かめていない -> 検査で落ちる
-  | otherwise     = Left ("invalid user id: " ++ s)
+  | isUserIdFmt s = Right s
+  | otherwise     = Left ("invalid: " ++ s)
 ```
+- 文字数6文字
+- 先頭2文字が英大文字で残り4文字が数字の文字列
 
-### テストと違い、全入力で保証される!
+ことを型で保証
+
+</div>
+<svg viewBox="0 0 440 380" width="301" height="260" role="img" aria-label="String の中に6文字の集合があり、その中に書式を満たす集合がある図。小文字始まりの ab1234 は6文字だが書式の集合から外れる">
+  <ellipse cx="220" cy="195" rx="210" ry="180" class="rf-outer" />
+  <text x="220" y="50" class="rf-label">String</text>
+  <text x="105" y="100" class="rf-elem">"AB123"</text>
+  <text x="335" y="100" class="rf-elem">"hello"</text>
+  <ellipse cx="220" cy="225" rx="150" ry="115" class="rf-mid" />
+  <text x="220" y="145" class="rf-label">len v == 6</text>
+  <ellipse cx="220" cy="220" rx="110" ry="58" class="rf-inner" />
+  <text x="220" y="212" class="rf-label rf-accent">isUserIdFmt v</text>
+  <text x="220" y="252" class="rf-elem">"AB1234"</text>
+  <text x="220" y="315" class="rf-elem rf-ng">✗ "ab1234"</text>
+</svg>
+</div>
 
 <!--
+小文字始まりの "ab1234" は6文字なので len v == 6 は満たすが、isUserIdFmt v を満たさないので UserIdStr から外れる。
+値を入れて検査する例は sample/liquid/UserIdFormatValues.hs (ok は通り、ng の行だけ落ちる)。
+-->
+
+
+---
+
+## 篩型で書いた性質はSMTソルバーで検証できる
+
+```haskell
+{-@ type UserIdStr = {v:String | isUserIdFmt v} @-}
+{-@ parseUserId :: String -> Either String UserIdStr @-}
+parseUserId :: String -> Either String String
+parseUserId s
+  | isUserIdFmt s = Right s
+  | otherwise     = Left ("invalid: " ++ s)
+```
+
+```text
+$ ghc -fno-code liquid/UserIdFormat.hs
+[1 of 1] Compiling UserIdFormat     ( liquid/UserIdFormat.hs, nothing )
+
+**** LIQUID: SAFE (4 constraints checked) **************************************
+```
+<br>
+
+### テストと異なり、関数が全入力に対して成り立つことを証明できる!
+
+-> AIにお任せできる範囲が増える
+
+<!--
+実行結果は sample/liquid/UserIdFormat.hs を nix develop .#liquid のシェルで検査したもの。
+-fno-code は実行ファイルを作らずに検査だけを行うオプション。
+
 篩型で書いた性質はSMTソルバーで検証できる。
+-->
+
+---
+
+## 制約: ソルバーにわかる書き方をする必要がある
+
+**✗ `isUserIdFmt`を正規表現で定義すると証明できない**
+
+```haskell
+{-@ reflect isUserIdFmt @-}
+isUserIdFmt :: String -> Bool
+isUserIdFmt s = s =~ "^[A-Z]{2}[0-9]{4}$"
+```
+
+- ライブラリの関数(`=~`)は、ソルバーにとって中身のわからない関数
+- パターンマッチ・比較・`&&`など、論理式に翻訳できる書き方を強制される
+  - (関数型に多少慣れていないと読みにくいかも)
+
+```haskell
+{-@ ng :: UserIdStr @-}
+ng = "AB1234" -- 本来できるはずだし、文字数だけの篩型ならかけｒ
+{-@ ok :: UserIdStr @-}
+ok = ['A','B','1','2','3','4'] -- isUserIdFmtがをつけるとできなくなる
+```
+
+- Haskellの`String`は`[Char]`と同じなので`"AB1234"`のように書けるはずだが、<br>
+篩型の書き方によっては許されない
+
+<!--
+=~ は regex-tdfa の関数で、Liquid Haskell は定義を論理式に翻訳できない。名前だけの関数として扱われるので、"AB1234" が条件を満たすことをソルバーは確かめられない。
 -->
 
 ---
@@ -426,10 +534,13 @@ parseUserId s
 - 型はプログラムの性質を表すためのもの
 - 入力チェックを境界につけ、型で保証するのが`Parse, don't validate`
 - より表現力の強い型を使えば、プログラムを機械でチェックできてうれしい
-  - Property Based Testingやソルバー検証をきっかけにプログラムが満たすべき性質について考える
-  - 保証した性質を満たしているかどうかしかわからない
-- (もっと複雑な性質を表現するための依存型 -> LeanやIdrisなど)
-
+- Property Based Testingやソルバー検証はプログラムが満たすべき性質を書いて検証する
+  - ただし、保証した性質を満たしているかしかわからない
+  - 契約による設計における、契約をより正しく認識するきっかけに
+  - (ソルバー検証をする場合は特に)実装の仕方が制限される
+- 今回紹介できなかったが、もっと複雑な性質を表現するための依存型
+  - Lean
+  - Idrisなど
 
 ---
 layout: center

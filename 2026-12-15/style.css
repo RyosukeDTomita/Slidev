@@ -118,13 +118,15 @@
 .wiggly .dot-closed { fill: #000; }
 .wiggly-msg { font-size: 30px; font-weight: 700; }
 
-/* 篩型の説明: 左に説明、右に集合の図 */
+/* 篩型の説明: 左に説明、右に集合の図。図は 260/380 に縮めて表示するので、文字は 15px 以上になるよう大きめにする */
 .refine { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem; align-items: center; }
 .refine .rf-outer { fill: none; stroke: #000; stroke-width: 2px; }
+.refine .rf-mid { fill: #fffbe0; stroke: #000; stroke-width: 2px; stroke-dasharray: 6 4; }
 .refine .rf-inner { fill: #fff5ad; stroke: #000; stroke-width: 2px; }
-.refine .rf-label { font-size: 22px; font-weight: 700; text-anchor: middle; }
+.refine .rf-label { font-size: 26px; font-weight: 700; text-anchor: middle; }
 .refine .rf-accent { fill: #000; }
-.refine .rf-elem { font-size: 18px; text-anchor: middle; font-family: var(--slidev-code-font-family, monospace); }
+.refine .rf-ng { fill: #c0392b; font-weight: 700; }
+.refine .rf-elem { font-size: 23px; text-anchor: middle; font-family: var(--slidev-code-font-family, monospace); }
 
 /* 一部のトークンだけ強調したいコードブロック(Shiki を通さず手で色を付ける。配色は Solarized Dark に合わせる) */
 .code-manual { padding: 0.9rem 1.1rem; background: var(--slidev-code-background); color: var(--slidev-code-foreground); border-radius: 6px; font-size: var(--slidev-code-font-size); line-height: var(--slidev-code-line-height); white-space: pre; overflow-x: auto; }
@@ -139,3 +141,7 @@
 
 /* 期待と結果が食い違う行(表の最終行)を赤枠で囲む */
 .mismatch-table tbody tr:last-child { outline: 2px solid #dc322f; outline-offset: -2px; }
+
+/* 2つの実装を左右に並べる */
+.two-impl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.two-impl p { font-size: 18px; margin: 0.6rem 0 0.3rem; }

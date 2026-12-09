@@ -1,6 +1,6 @@
 {-# OPTIONS_GHC -Wunused-imports #-}
 
---   スライド「値同士の関係が型から見えない」
+--   スライド「値同士の関係が型からは見えない」
 --   単体では実行しない。scale-spec.hs から使う (runghc scale-spec.hs)
 module Scale (Score, Scaled, parseScore, score, scale, unScaled) where
 

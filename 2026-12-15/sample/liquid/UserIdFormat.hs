@@ -1,7 +1,7 @@
 {-# OPTIONS_GHC -Wunused-imports #-}
 {-# OPTIONS_GHC -fplugin=LiquidHaskell #-}
 
---   スライド「篩型(Refinement Type)で書式を表現する」
+--   スライド「他の性質を篩型に寄せる」「篩型で書いた性質はSMTソルバーで検証できる」
 --   実行: nix develop .#liquid -c ghc -fno-code liquid/UserIdFormat.hs
 --   文字数ではなく「先頭2文字が英大文字、残り4文字が数字」を篩型で表現する
 {-@ LIQUID "--reflection" @-}
@@ -28,5 +28,4 @@ isUserIdFmt _ = False
 parseUserId :: String -> Either String String
 parseUserId s
   | isUserIdFmt s = Right s
-  | otherwise = Left $ "invalid user id: " ++ s
-
+  | otherwise = Left $ "invalid: " ++ s

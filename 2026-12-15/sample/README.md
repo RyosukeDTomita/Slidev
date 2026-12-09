@@ -42,9 +42,17 @@ Liquid Haskell は GHC プラグインとして動くので、`runghc` ではな
 cd sample
 nix develop .#liquid
 
-ghc -fno-code liquid/UserIdLiquid.hs       # LIQUID: UNSAFE (補足: 長さだけの篩型。スライド未掲載)
-ghc -fno-code liquid/UserIdLiquidFixed.hs  # LIQUID: SAFE (補足: 上の修正版。スライド未掲載)
-ghc -fno-code liquid/UserIdFormat.hs       # LIQUID: SAFE (書式を篩型で表現)
-ghc -fno-code liquid/UserIdFormatBad.hs    # LIQUID: UNSAFE (長さしか確かめていない)
+# スライドに載せているもの (スライド順)
+ghc -fno-code liquid/UserIdLength.hs              # LIQUID: SAFE   (文字数は篩型、文字の性質は正規表現で担保)
+ghc -fno-code liquid/UserIdFormat.hs              # LIQUID: SAFE   (書式を篩型で表現)
+ghc -fno-code liquid/UserIdFormatRegexReflect.hs  # LIQUID: UNSAFE (isUserIdFmt を正規表現で定義すると正しい値でも落ちる)
+ghc -fno-code liquid/UserIdFormatLiteral.hs       # LIQUID: UNSAFE (文字列リテラルの ng の行だけ落ちる。文字のリストの ok と文字数だけの篩型は通る)
+
+# 補足: スライド未掲載
+ghc -fno-code liquid/UserIdLiquid.hs              # LIQUID: UNSAFE (長さの篩型で、^ と $ を書き忘れた正規表現)
+ghc -fno-code liquid/UserIdLiquidFixed.hs         # LIQUID: SAFE   (上の修正版)
+ghc -fno-code liquid/UserIdFormatValues.hs        # LIQUID: UNSAFE (書式の篩型に値を入れる。ok は通り、ng の行だけ落ちる)
+ghc -fno-code liquid/UserIdFormatRegexHole.hs     # LIQUID: UNSAFE (書式の篩型で、^ と $ を書き忘れた正規表現)
+ghc -fno-code liquid/UserIdFormatBad.hs           # LIQUID: UNSAFE (正規表現は正しいが =~ の中身をソルバーは知らない)
 ```
 
