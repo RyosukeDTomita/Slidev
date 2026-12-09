@@ -1,7 +1,7 @@
 ---
 theme: default
 title: "型から始める入力チェック"
-info: 入力チェックを型でやるために篩型を使う
+info: 型システムで保証できる範囲を探る
 author: sigma (Ryosuke Tomita)
 favicon: /favicon.png
 colorSchema: light
@@ -28,19 +28,20 @@ mdc: true
 </figure>
 
 ---
+class: roomy roomy-xl
+---
 
-## 今日話すこと: AIにお任せしたいが、情報漏洩は怖い
+## 今日話すこと
 
-- 人間のレビューを減らしたい ≠ セキュリティを妥協してよい
-- 型という視点で考えるとAIに任せられる範囲が増えそう
-  - 例として入力チェックについて取り上げる
+- 人間のレビューを減らしたいが、セキュリティは妥協できない
+- 入力チェックを例に、<strong class="accent-red">型</strong>で安心して<span class="underline-strong">機械に任せられる範囲を増やす</span>
   - サンプルコードは、Haskellを使う
 
 ---
+class: roomy code-24
+---
 
 ## 入力チェックしないのはまずい!
-
-例: `uid` は**社員番号**(部署コード 英字2文字 + 連番 数字4桁、例 `AB1234`)
 
 ```haskell
 getUser :: Connection -> String -> IO [User]
@@ -49,22 +50,20 @@ getUser conn uid =
     "SELECT * FROM users WHERE id = '" ++ uid ++ "'"
 ```
 
-`uid` に `' OR '1'='1` を渡すと、クエリはこうなる
+`uid` に `' OR '1'='1` を渡すと、
 
 ```sql
 SELECT * FROM users WHERE id = '' OR '1'='1'
 ```
-`id`が空文字 or `'1'='1'`を満たすか?
-
 常に真になり、全件が返る(SQLインジェクション)
 
 ---
 
-## 悪い例: 基本型のままバリデーションする
+## バリデーションは、チェック済みであるかわかりにくい
 
 <div class="diagram-full">
 
-```mermaid {scale: 1.05}
+```mermaid {scale: 1.15}
 %%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#000000', 'primaryTextColor': '#000000', 'lineColor': '#000000', 'actorBkg': '#ffffff', 'actorBorder': '#000000', 'actorTextColor': '#000000', 'actorLineColor': 'rgba(0, 0, 0, 0.8)', 'signalColor': '#000000', 'signalTextColor': '#000000', 'noteBkgColor': '#fff5ad', 'noteBorderColor': '#aaaa33', 'noteTextColor': '#000000'}, 'sequence': {'mirrorActors': false, 'width': 120, 'height': 50, 'actorMargin': 16, 'boxMargin': 4, 'noteMargin': 4, 'messageMargin': 22}}}%%
 sequenceDiagram
     participant U as ユーザ
@@ -99,14 +98,14 @@ class: text-center
 -->
 
 ---
+class: code-19
+---
 
 ## Parse, don't validate
 
 - パーサー: 構造化されてない入力を受け取り、より構造化された出力を生成する関数のこと
 - パースされていることを型によって保証する(イミュータブルが前提)
   - (バリデーションはチェック済みという情報が残らない)
-
-例: `uid` は**社員番号**(部署コード 英字2文字 + 連番 数字4桁、例 `AB1234`)
 
 ```haskell
 module UserId (UserId, parseUserId, unUserId) where -- コンストラクタは非公開
@@ -118,8 +117,6 @@ parseUserId s
   | s =~ "^[A-Z]{2}[0-9]{4}$" = Right (UserId s)
   | otherwise                 = Left ("invalid user id: " ++ s)
 
-unUserId :: UserId -> String
-unUserId (UserId s) = s
 ```
 
 <div class="typed-sig">
@@ -141,7 +138,7 @@ Haskellはデフォルトでイミュータブルだが、イミュータブル�
 
 <div class="diagram-full">
 
-```mermaid {scale: 1.05}
+```mermaid {scale: 1.15}
 %%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#000000', 'primaryTextColor': '#000000', 'lineColor': '#000000', 'actorBkg': '#ffffff', 'actorBorder': '#000000', 'actorTextColor': '#000000', 'actorLineColor': 'rgba(0, 0, 0, 0.8)', 'signalColor': '#000000', 'signalTextColor': '#000000', 'noteBkgColor': '#fff5ad', 'noteBorderColor': '#aaaa33', 'noteTextColor': '#000000'}, 'sequence': {'mirrorActors': false, 'width': 120, 'height': 50, 'actorMargin': 16, 'boxMargin': 4, 'noteMargin': 4, 'messageMargin': 22}}}%%
 sequenceDiagram
     participant U as ユーザ
@@ -175,7 +172,7 @@ class: text-center
 ## Haskellの関数は型から型への写像である
 
 <div class="set-map">
-<svg viewBox="0 0 860 400" width="860" height="400" role="img" aria-label="0〜100 の集合を 10 倍して 0〜1000 の集合へ写す図">
+<svg viewBox="0 0 860 400" width="731" height="340" role="img" aria-label="0〜100 の集合を 10 倍して 0〜1000 の集合へ写す図">
   <defs>
     <marker id="set-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" style="fill: #000" />
@@ -202,6 +199,8 @@ class: text-center
 </svg>
 </div>
 
+<p class="set-map-note">写像であるためには、範囲内すべての入力において正しく振る舞う必要がある</p>
+
 <div class="source-link"><a href="https://qiita.com/sigma_devsecops/items/bffb63600a1d5508e1ea" target="_blank" rel="noopener">(厳密にはボトムがある): https://qiita.com/sigma_devsecops/items/bffb63600a1d5508e1ea</a></div>
 
 <!--
@@ -210,15 +209,17 @@ Haskellは純粋関数で、数学でいう写像に対応する。
 -->
 
 ---
+class: roomy code-20
+---
 
 ## 型だけでは、値の関係はわからない
 
 ```haskell
-newtype Score  = Score Int   -- 0〜100 (parseScore で保証)
-newtype Scaled = Scaled Int  -- 0〜1000 のつもり
+newtype Score  = Score Int -- 0 .. 100
+newtype Scaled = Scaled Int -- 0 .. 1000
 
 scale :: Score -> Scaled
-scale (Score n) = Scaled (n * 30)  -- ミス! でも型検査は通る
+scale (Score n) = Scaled (n * 100)  -- 10と100を間違えたが型検査は通る
 ```
 
 - 型が保証するのは、`Score` を受け取って `Scaled` を返すということだけ
@@ -228,6 +229,8 @@ scale (Score n) = Scaled (n * 30)  -- ミス! でも型検査は通る
 型だけでは、写像として正しいかを表現できない。
 -->
 
+---
+class: code-18
 ---
 
 ## じゃあ、テストを書こう
@@ -269,6 +272,8 @@ spec = describe "scale" $ do
 -->
 
 ---
+class: roomy code-19
+---
 
 ## 非連続だと「境界」がわからない例: 正規表現の穴
 
@@ -289,6 +294,8 @@ spec = describe "scale" $ do
 
 文字列の集合には「端」がないので、境界値テストが効かない
 
+---
+class: code-16
 ---
 
 ## (Property Based Testing: ランダムな値で大量にテスト)
@@ -324,17 +331,24 @@ False /= True
 -->
 
 ---
+class: roomy roomy-xl
+---
 
 ## 型で`uid`に求められる性質を表現できないか?
 
-HaskellのString型は文字数や細かい性質を表現できないため、<br>
-実行時に落とすしかない -> コンパイラで検証できない
-
-### 篩型(Refinement Type)を導入して解決する
+<div class="flow">
+  <div class="flow-box">HaskellのString型は値に対する性質(文字数・書式)を表現できない</div>
+  <svg class="flow-arrow" viewBox="0 0 60 44" aria-hidden="true"><polygon points="18,0 42,0 42,20 58,20 30,44 2,20 18,20" /></svg>
+  <div class="flow-box">実行時チェックで落とすしかない → コンパイラで検証できない</div>
+  <svg class="flow-arrow" viewBox="0 0 60 44" aria-hidden="true"><polygon points="18,0 42,0 42,20 58,20 30,44 2,20 18,20" /></svg>
+  <div class="flow-box flow-goal">篩型(Refinement Type)を導入して解決する</div>
+</div>
 
 ---
+class: code-16
+---
 
-## 篩型(Refinement Type)で文字数チェックを型に寄せる
+## 篩型で文字数チェックを型に寄せる
 
 <div class="refine">
 <div>
@@ -354,20 +368,18 @@ parseUserId s
   | otherwise = Left ("invalid: " ++ s)
 ```
 
-- 文字数6文字は型レベルで保証する
-- (先頭2文字が英大文字で残り4文字が数字の文字列という性質は
-<br>実装で担保)
-
 </div>
-<svg viewBox="0 0 380 330" width="260" height="226" role="img" aria-label="String 全体の集合の中に、6文字の文字列だけの部分集合がある図">
-  <ellipse cx="190" cy="170" rx="180" ry="150" class="rf-outer" />
-  <text x="190" y="50" class="rf-label">String</text>
-  <text x="95" y="100" class="rf-elem">"AB123"</text>
-  <text x="285" y="100" class="rf-elem">"hello"</text>
-  <ellipse cx="190" cy="185" rx="115" ry="80" class="rf-inner" />
-  <text x="190" y="150" class="rf-label rf-accent">len v == 6</text>
-  <text x="190" y="190" class="rf-elem">"AB1234"</text>
-  <text x="190" y="225" class="rf-elem rf-ng">✗ "ab1234"</text>
+<svg viewBox="0 0 360 400" width="300" height="333" role="img" aria-label="String 全体の集合の中に、6文字の文字列だけの部分集合がある図。小文字始まりの ab1234 も6文字なので部分集合に入り、書式は実装で弾くと吹き出しで示す">
+  <ellipse cx="180" cy="205" rx="172" ry="192" class="rf-outer" />
+  <text x="180" y="58" class="rf-label">String</text>
+  <text x="180" y="98" class="rf-elem">"AB123"</text>
+  <text x="180" y="132" class="rf-elem">"hello"</text>
+  <ellipse cx="180" cy="262" rx="130" ry="95" class="rf-inner" />
+  <text x="180" y="218" class="rf-label rf-accent">len v == 6</text>
+  <text x="180" y="258" class="rf-elem">"AB1234"</text>
+  <text x="180" y="295" class="rf-elem rf-ng">✗ "ab1234"</text>
+  <path d="M 104 320 H 168 L 180 306 L 192 320 H 256 V 362 H 104 Z" class="rf-bubble" />
+  <text x="180" y="350" class="rf-elem rf-bubble-text">実装で弾く</text>
 </svg>
 </div>
 
@@ -377,6 +389,8 @@ parseUserId s
 =~ の結果はソルバーにはわからないので、length s == 6 を書き忘れるとコンパイルエラーになる。
 -->
 
+---
+class: code-16
 ---
 
 ## 他の性質も篩型に寄せる
@@ -407,17 +421,17 @@ parseUserId s
 ことを型で保証!
 
 </div>
-<svg viewBox="0 0 440 380" width="301" height="260" role="img" aria-label="String の中に6文字の集合があり、その中に書式を満たす集合がある図。小文字始まりの ab1234 は6文字だが書式の集合から外れる">
-  <ellipse cx="220" cy="195" rx="210" ry="180" class="rf-outer" />
-  <text x="220" y="50" class="rf-label">String</text>
-  <text x="105" y="100" class="rf-elem">"AB123"</text>
-  <text x="335" y="100" class="rf-elem">"hello"</text>
-  <ellipse cx="220" cy="225" rx="150" ry="115" class="rf-mid" />
-  <text x="220" y="145" class="rf-label">len v == 6</text>
-  <ellipse cx="220" cy="220" rx="110" ry="58" class="rf-inner" />
-  <text x="220" y="212" class="rf-label rf-accent">isUserIdFmt v</text>
-  <text x="220" y="252" class="rf-elem">"AB1234"</text>
-  <text x="220" y="315" class="rf-elem rf-ng">✗ "ab1234"</text>
+<svg viewBox="0 0 360 440" width="300" height="367" role="img" aria-label="String の中に6文字の集合があり、その中に書式を満たす集合がある図。小文字始まりの ab1234 は6文字だが書式の集合から外れる">
+  <ellipse cx="180" cy="225" rx="172" ry="210" class="rf-outer" />
+  <text x="180" y="55" class="rf-label">String</text>
+  <text x="180" y="94" class="rf-elem">"AB123"</text>
+  <text x="180" y="127" class="rf-elem">"hello"</text>
+  <ellipse cx="180" cy="270" rx="145" ry="135" class="rf-mid" />
+  <text x="180" y="178" class="rf-label">len v == 6</text>
+  <ellipse cx="180" cy="262" rx="120" ry="62" class="rf-inner" />
+  <text x="180" y="255" class="rf-label rf-accent">isUserIdFmt v</text>
+  <text x="180" y="295" class="rf-elem">"AB1234"</text>
+  <text x="180" y="375" class="rf-elem rf-ng">✗ "ab1234"</text>
 </svg>
 </div>
 
@@ -427,6 +441,8 @@ parseUserId s
 -->
 
 
+---
+class: code-19
 ---
 
 ## 篩型で書いた性質はSMTソルバーで検証できる
@@ -444,7 +460,7 @@ parseUserId s
 $ ghc -fno-code liquid/UserIdFormat.hs
 [1 of 1] Compiling UserIdFormat     ( liquid/UserIdFormat.hs, nothing )
 
-**** LIQUID: SAFE (4 constraints checked) **************************************
+**** LIQUID: SAFE (4 constraints checked) ****
 ```
 <br>
 
@@ -459,6 +475,8 @@ $ ghc -fno-code liquid/UserIdFormat.hs
 篩型で書いた性質はSMTソルバーで検証できる。
 -->
 
+---
+class: code-18
 ---
 
 ## 制約: ソルバーが分かる書き方をする必要がある
@@ -492,25 +510,48 @@ ok = parseUserId "AB1234" -- パーサー経由なら通る
 -->
 
 ---
+class: roomy
+---
 
 ## まとめ
 
-- 型はプログラムの性質を表すためのもの
-- 入力チェックを境界につけ、型で保証するのが`Parse, don't validate`
-- より表現力の強い型を使えば、プログラムを機械でチェックできてうれしい
-- Property Based Testingやソルバー検証はプログラムが満たすべき性質を書いて検証する
-  - ただし、保証した性質を満たしているかしかわからない
-  - 契約による設計における、契約をより正しく認識するきっかけに
-  - (ソルバー検証をする場合は特に)実装の仕方が制限される -> 結果的に認知負荷上がる可能性
-- 今回紹介できなかったが、もっと複雑な性質を表現するための依存型
-  - Lean
-  - Idrisなど
+型で検証できるプログラムの性質
+
+<div class="summary">
+<table class="summary-table">
+  <thead>
+    <tr><th>型で検証できる性質</th><th>バリデーション</th><th>パーサー</th><th>篩型</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>バリデーション済みか</td><td></td><td class="ok">○</td><td class="ok">○</td></tr>
+    <tr><td>6文字か</td><td></td><td></td><td class="ok">○</td></tr>
+    <tr><td>英大文字2文字+数字4文字か</td><td></td><td></td><td class="ok">○</td></tr>
+  </tbody>
+</table>
+<div class="summary-arrow">⟶</div>
+<div class="summary-next">
+  <div class="summary-next-title">依存型(Lean等)</div>
+</div>
+</div>
+
+- 型で表現できることが増えるとコンパイラで検証できることが増える!
+- 人間は仕様と型で書いた性質が正しいかをチェックする
 
 ---
 layout: center
+class: xmas
 ---
 
-## (抱負) 来年もHaskellを中心に計算理論についてもっと知りたい!
+<div class="xmas-garland" aria-hidden="true"></div>
+<div class="xmas-snow" aria-hidden="true">
+  <span style="left:4%;top:14%">❄</span><span style="left:15%;top:78%">❅</span><span style="left:30%;top:8%">❆</span>
+  <span style="left:52%;top:88%">❄</span><span style="left:70%;top:10%">❅</span><span style="left:88%;top:20%">❆</span>
+  <span style="left:94%;top:70%">❄</span><span style="left:7%;top:50%">❆</span>
+</div>
+
+<p class="xmas-title">🎄 Merry Christmas & Happy Haskell! 🎄</p>
+
+## (抱負) 来年もHaskellを中心に計算理論と数学をやっていく
 
 <div class="profile">
   <div class="profile-id">

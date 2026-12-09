@@ -27,14 +27,17 @@
   padding: 0.9rem 1.1rem;
 }
 
-/* CLAUDE.md: 最低フォントサイズは 15px 以上。Slidev 既定のコード 12px を引き上げる。 */
+/* CLAUDE.md: 最低フォントサイズは 20px 以上(収まらない所だけ 15px まで可)。Slidev 既定の本文 17.6px・コード 12px を引き上げる。 */
 :root {
-  --slidev-code-font-size: 16px;
-  --slidev-code-line-height: 1.5;
+  --slidev-code-font-size: 20px;
+  --slidev-code-line-height: 1.45;
 }
+.slidev-layout { font-size: 20px; }
+/* 既定テーマは h1 直後の段落を半透明にするので、黒字に戻す */
+.slidev-layout h1 + p { opacity: 1; }
 .slidev-layout table th,
 .slidev-layout table td {
-  font-size: 17px;
+  font-size: 20px;
   padding: 4px 10px;
 }
 
@@ -42,7 +45,7 @@
 .cover-event { margin-top: 1rem; font-size: 22px; color: #555; }
 .cover-author { margin-top: 3rem; display: flex; align-items: center; gap: 14px; }
 .cover-author img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
-.cover-author span { font-size: 20px; font-weight: 700; }
+.cover-author span { font-size: 22px; font-weight: 700; }
 .cover-qr { position: absolute; right: 4rem; bottom: 2rem; width: 200px; }
 .cover-qr img { width: 180px; height: 180px; }
 
@@ -51,12 +54,6 @@
   margin-top: 1.5rem; padding: 12px 20px; font-size: 22px; font-weight: 700;
   border-left: 6px solid #268bd2; background: #eef5fb;
 }
-
-/* 境界の図 */
-.flow { display: flex; align-items: center; gap: 12px; margin: 1.5rem 0; }
-.flow .box { flex: 1; border: 2px solid #ccc; border-radius: 10px; padding: 12px; text-align: center; font-size: 18px; font-weight: 700; }
-.flow .box-accent { border-color: #268bd2; background: #eef5fb; }
-.flow .arrow { font-size: 28px; color: #666; }
 
 /* 自己紹介 */
 .profile { display: flex; align-items: center; gap: 28px; margin-top: 1rem; }
@@ -74,18 +71,19 @@
   color: #000000;
   padding: 0;
   font-family: var(--slidev-code-font-family, monospace);
+  font-size: 1em; /* 既定の 0.9em だと本文 20px の中で 20px を下回るため */
 }
 
 /* 自己紹介スライドのアドカレQR */
 .qr-list { display: flex; gap: 28px; margin-left: auto; }
 .qr { margin: 0; width: 240px; text-align: center; }
 .qr img { width: 220px; height: 220px; display: block; margin: 0 auto; }
-.qr figcaption { font-size: 16px; font-weight: 700; line-height: 1.3; margin-top: 4px; }
+.qr figcaption { font-size: 20px; font-weight: 700; line-height: 1.3; margin-top: 4px; }
 
 /* 画像を全面に貼るスライド。出典リンクは下端に置く。 */
 .full-image { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 2rem 3rem; }
 .full-image img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
-.full-image .source { position: absolute; bottom: 1rem; right: 2rem; font-size: 15px; color: #555; }
+.full-image .source { position: absolute; bottom: 1rem; right: 2rem; font-size: 20px; color: #555; }
 
 /* 図だけのスライド。Mermaid は Shadow DOM 内に描かれるので、大きさは ```mermaid {scale: N} で決める */
 .diagram-full { display: flex; justify-content: center; }
@@ -98,14 +96,15 @@
 .typed-sig .type-note { color: #dc322f; font-size: 20px; font-weight: 700; }
 
 /* 出典リンク(スライド右下) */
-.source-link { position: absolute; bottom: 0.8rem; right: 2rem; font-size: 15px; }
+.source-link { position: absolute; bottom: 0.4rem; right: 2rem; font-size: 16px; } /* 長い URL を1行に収めるため 20px の例外 */
 .source-link a { color: #555 !important; }
 
 /* 集合と写像の図 */
 .set-map { display: flex; justify-content: center; margin-top: 0.5rem; }
 .set-map svg { max-width: 100%; height: auto; }
-.set-map .set-label { font-size: 24px; font-weight: 700; text-anchor: middle; }
-.set-map .set-elem { font-size: 24px; text-anchor: middle; }
+.set-map-note { text-align: center; font-size: 24px; font-weight: 700; margin: 0.4rem 0 0; }
+.set-map .set-label { font-size: 28px; font-weight: 700; text-anchor: middle; }
+.set-map .set-elem { font-size: 28px; text-anchor: middle; }
 .set-map .set-op { font-size: 28px; font-weight: 700; text-anchor: middle; }
 .set-map .set-circle { fill: none; stroke: #000; stroke-width: 2px; }
 .set-map .set-arrow { stroke: #000; stroke-width: 2px; marker-end: url(#set-arrow); }
@@ -118,15 +117,17 @@
 .wiggly .dot-closed { fill: #000; }
 .wiggly-msg { font-size: 30px; font-weight: 700; }
 
-/* 篩型の説明: 左に説明、右に集合の図。図は 260/380 に縮めて表示するので、文字は 15px 以上になるよう大きめにする */
+/* 篩型の説明: 左に説明、右に集合の図。図は 300/360 に縮めて表示するので、文字は 20px 前後になるよう大きめにする */
 .refine { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem; align-items: center; }
 .refine .rf-outer { fill: none; stroke: #000; stroke-width: 2px; }
 .refine .rf-mid { fill: #fffbe0; stroke: #000; stroke-width: 2px; stroke-dasharray: 6 4; }
 .refine .rf-inner { fill: #fff5ad; stroke: #000; stroke-width: 2px; }
-.refine .rf-label { font-size: 26px; font-weight: 700; text-anchor: middle; }
+.refine .rf-label { font-size: 28px; font-weight: 700; text-anchor: middle; }
 .refine .rf-accent { fill: #000; }
 .refine .rf-ng { fill: #c0392b; font-weight: 700; }
-.refine .rf-elem { font-size: 23px; text-anchor: middle; font-family: var(--slidev-code-font-family, monospace); }
+.refine .rf-bubble { fill: #fff; stroke: #000; stroke-width: 2px; stroke-linejoin: round; }
+.refine .rf-bubble-text { font-family: inherit; font-weight: 700; }
+.refine .rf-elem { font-size: 25px; text-anchor: middle; font-family: var(--slidev-code-font-family, monospace); }
 
 /* 一部のトークンだけ強調したいコードブロック(Shiki を通さず手で色を付ける。配色は Solarized Dark に合わせる) */
 .code-manual { padding: 0.9rem 1.1rem; background: var(--slidev-code-background); color: var(--slidev-code-foreground); border-radius: 6px; font-size: var(--slidev-code-font-size); line-height: var(--slidev-code-line-height); white-space: pre; overflow-x: auto; }
@@ -144,4 +145,70 @@
 
 /* 2つの実装を左右に並べる */
 .two-impl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.two-impl p { font-size: 18px; margin: 0.6rem 0 0.3rem; }
+.two-impl p { font-size: 20px; margin: 0.6rem 0 0.3rem; }
+
+/* 下が大きく余るスライド用: 本文・コードを大きくし、見出しとの間を空けて全体を下へ寄せる。
+   使い方: スライドの frontmatter に class: roomy */
+.slidev-layout.roomy { --slidev-code-font-size: 20px; }
+.slidev-layout.roomy h2 { margin-bottom: 1.6rem; }
+.slidev-layout.roomy p,
+.slidev-layout.roomy li { font-size: 1.35rem; line-height: 1.7; }
+.slidev-layout.roomy h3 { font-size: 1.9rem; margin-top: 2rem; }
+.slidev-layout.roomy pre { margin: 1rem 0; }
+.slidev-layout.roomy table th,
+.slidev-layout.roomy table td { font-size: 20px; padding: 6px 12px; }
+/* さらに文字が少ないスライド用: 本文をさらに大きくし、見出しの下の残りの高さで上下中央に置く */
+.slidev-layout.roomy-xl { display: flex; flex-direction: column; }
+.slidev-layout.roomy-xl h2 { margin-bottom: 0; }
+.slidev-layout.roomy-xl > h2 + * { margin-top: auto; }
+.slidev-layout.roomy-xl > :last-child { margin-bottom: auto; }
+.slidev-layout.roomy-xl p,
+.slidev-layout.roomy-xl li { font-size: 1.5rem; line-height: 1.8; }
+.slidev-layout.roomy-xl h3 { font-size: 2rem; }
+
+/* まとめの表: 手法ごとに型で検証できる性質を○で示し、右に未紹介の依存型を矢印で置く */
+.summary { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
+.summary-table { border-collapse: collapse; }
+.slidev-layout .summary-table th,
+.slidev-layout .summary-table td { border: 1px solid #000; }
+.summary-table td.ok { text-align: center; font-weight: 700; font-size: 24px; color: #c0392b; }
+.summary-table th:not(:first-child) { text-align: center; }
+.summary-arrow { font-size: 40px; font-weight: 700; color: #777; }
+.summary-next { border: 2px dashed #777; border-radius: 6px; padding: 0.8rem 1rem; color: #555; font-size: 20px; text-align: center; line-height: 1.6; }
+.summary-next-title { font-weight: 700; font-size: 22px; }
+
+/* 最後のスライド: クリスマス仕様。QR が読めるよう背景は明るいまま、飾りは周囲に置く */
+.slidev-layout.xmas { background: linear-gradient(180deg, #fdf6f0 0%, #eef6ef 100%); position: relative; overflow: hidden; }
+.slidev-layout.xmas h2 { color: #1e6b3a; }
+.xmas-garland { position: absolute; top: 0; left: 0; right: 0; height: 14px;
+  background: repeating-linear-gradient(90deg, #c0392b 0 40px, #1e6b3a 40px 80px, #f1c40f 80px 96px); }
+.xmas-snow span { position: absolute; font-size: 30px; color: #9cc3e6; opacity: 0.8; pointer-events: none; }
+.xmas-title { font-size: 26px; font-weight: 700; color: #c0392b; text-align: center; margin: 0 0 0.5rem; }
+.xmas .qr img { background: #fff; padding: 6px; border: 3px solid #c0392b; border-radius: 8px; }
+.xmas .profile-icon { border: 4px solid #1e6b3a; }
+
+/* 問題 → 原因 → 解決を縦に並べ、灰色の下向き矢印(図形)でつなぐ */
+.flow { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+.flow-box { font-size: 1.5rem; font-weight: 700; line-height: 1.5; text-align: center; padding: 0.4rem 1rem; }
+.flow-goal { font-size: 1.9rem; }
+.flow-arrow { width: 60px; height: 44px; }
+.flow-arrow polygon { fill: #999; }
+
+/* 本文中の強調: 赤字 / 下線 */
+.accent-red { color: #c0392b; }
+.underline-strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+/* コードの文字サイズをスライドごとに決める。最長の行が改行されず、横に少し(4%ほど)余白が残る最大の大きさにする。
+   使い方: スライドの frontmatter に class: code-19 など(15〜26)。roomy より後に書いて上書きする */
+.slidev-layout.code-15 { --slidev-code-font-size: 15px; }
+.slidev-layout.code-16 { --slidev-code-font-size: 16px; }
+.slidev-layout.code-17 { --slidev-code-font-size: 17px; }
+.slidev-layout.code-18 { --slidev-code-font-size: 18px; }
+.slidev-layout.code-19 { --slidev-code-font-size: 19px; }
+.slidev-layout.code-20 { --slidev-code-font-size: 20px; }
+.slidev-layout.code-21 { --slidev-code-font-size: 21px; }
+.slidev-layout.code-22 { --slidev-code-font-size: 22px; }
+.slidev-layout.code-23 { --slidev-code-font-size: 23px; }
+.slidev-layout.code-24 { --slidev-code-font-size: 24px; }
+.slidev-layout.code-25 { --slidev-code-font-size: 25px; }
+.slidev-layout.code-26 { --slidev-code-font-size: 26px; }
