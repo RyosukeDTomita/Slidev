@@ -7,17 +7,17 @@ module Main (main) where
 import Test.QuickCheck (Gen, Property, elements, forAllShrink, listOf, property, quickCheck, shrink, (===))
 import Text.Regex.TDFA ((=~))
 
-newtype UserId = UserId String
+newtype UserIdStr = UserIdStr String
   deriving (Show)
 
 -- | ^ と $ を書き忘れたパーサー
-parseUserId :: String -> Either String UserId
+parseUserId :: String -> Either String UserIdStr
 parseUserId s
-  | s =~ "[A-Z]{2}[0-9]{4}" = Right $ UserId s
+  | s =~ "[A-Z]{2}[0-9]{4}" = Right $ UserIdStr s
   | otherwise = Left $ "invalid user id: " ++ s
 
-unUserId :: UserId -> String
-unUserId (UserId s) = s
+unUserId :: UserIdStr -> String
+unUserId (UserIdStr s) = s
 
 isUpperC :: Char -> Bool
 isUpperC c = 'A' <= c && c <= 'Z'

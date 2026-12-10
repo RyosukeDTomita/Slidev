@@ -96,8 +96,8 @@
 .typed-sig .type-note { color: #dc322f; font-size: 20px; font-weight: 700; }
 
 /* 出典リンク(スライド右下) */
-.source-link { position: absolute; bottom: 0.4rem; right: 2rem; font-size: 16px; } /* 長い URL を1行に収めるため 20px の例外 */
-.source-link a { color: #555 !important; }
+.source-link { position: absolute; bottom: 0.4rem; right: 2rem; font-size: 16px; color: #999; } /* 長い URL を1行に収めるため 20px の例外 */
+.source-link a { color: #999 !important; }
 
 /* 集合と写像の図 */
 .set-map { display: flex; justify-content: center; margin-top: 0.5rem; }
@@ -193,12 +193,19 @@
 .xmas .profile-icon { border: 4px solid #1e6b3a; }
 
 /* 問題 → 原因 → 解決を縦に並べ、灰色の下向き矢印(図形)でつなぐ */
-.flow { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+.flow { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
 .flow-box { font-size: 1.5rem; font-weight: 700; line-height: 1.5; text-align: center; padding: 0.4rem 1rem; }
 .flow-goal { font-size: 1.9rem; }
-.flow-arrow { width: 60px; height: 44px; }
-.flow-arrow polygon { fill: #999; }
-.sieve-img { display: block; height: 160px; margin: 0.6rem auto 0; }
+.sieve-row { display: flex; align-items: center; justify-content: center; gap: 1.5rem; margin-top: 0.6rem; }
+.sieve-img { display: block; height: 160px; }
+/* 元絵は左向きに走るので反転して「篩を通って右へ加速」に見せる */
+.sieve-fast { transform: scaleX(-1); }
+/* スライド左下に置くロゴ(本文の左端にそろえる) */
+.corner-logo { position: absolute; left: 3.5rem; bottom: 2rem; height: 52px; }
+/* 走るプログラムの前面(右下)に盾を持たせる */
+.sieve-runner { position: relative; }
+.sieve-shield { position: absolute; right: -18px; bottom: 6px; height: 78px; }
+.sieve-arrow { width: 44px; height: 60px; fill: #999; }
 
 /* 本文中の強調: 赤字 / 下線 */
 .accent-red { color: #c0392b; }
@@ -272,7 +279,7 @@
 /* 制約スライド: アイコン + 漫画風の吹き出し */
 .manga { display: flex; align-items: center; justify-content: center; gap: 2.5rem; margin-top: 1.5rem; }
 .manga-face { width: 170px; height: 170px; border-radius: 50%; border: 3px solid #000; }
-.manga-bubble { position: relative; padding: 1.6rem 2.6rem; background: #fff; border: 3px solid #000; border-radius: 50%; font-size: 34px; font-weight: 800; line-height: 1.4; text-align: center; }
+.manga-bubble { position: relative; padding: 1.6rem 2.6rem; background: #fff; border: 3px solid #000; border-radius: 50%; font-family: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif; font-size: 34px; font-weight: 800; line-height: 1.4; text-align: center; }
 .manga-bubble::before,
 .manga-bubble::after { content: ""; position: absolute; top: 50%; border-style: solid; }
 .manga-bubble::before { left: -34px; margin-top: -4px; border-width: 12px 36px 12px 0; border-color: transparent #000 transparent transparent; }

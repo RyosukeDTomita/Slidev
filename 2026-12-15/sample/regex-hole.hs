@@ -6,12 +6,12 @@ module Main (main) where
 
 import Text.Regex.TDFA ((=~))
 
-newtype UserId = UserId String
+newtype UserIdStr = UserIdStr String
   deriving (Show)
 
-parseUserId :: String -> Either String UserId
+parseUserId :: String -> Either String UserIdStr
 parseUserId s
-  | s =~ "[A-Z]{2}[0-9]{4}" = Right $ UserId s
+  | s =~ "[A-Z]{2}[0-9]{4}" = Right $ UserIdStr s
   -- \^ と $ を書き忘れた!
   | otherwise = Left $ "invalid user id: " ++ s
 

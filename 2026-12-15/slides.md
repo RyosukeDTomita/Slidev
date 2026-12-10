@@ -1,6 +1,6 @@
 ---
 theme: default
-title: "型で楽するセキュリティ"
+title: "型で開発を安全に加速する"
 info: 型システムで保証できる範囲を探る
 author: sigma (Ryosuke Tomita)
 favicon: /favicon.png
@@ -13,7 +13,7 @@ seoMeta:
 mdc: true
 ---
 
-# 型で楽するセキュリティ
+# 型で開発を安全に加速する
 
 ## with Haskell
 
@@ -36,7 +36,19 @@ class: roomy roomy-xl
 
 ## 今日話すこと
 
-<strong class="accent-red">型</strong>で安心して<span class="underline-strong">機械に任せられる範囲を増やす</span>
+アジャイルは<strong>スピード</strong>が重要!
+
+だが、速良いプロダクトを作っても、セキュリティで足元をすくわれる
+
+<strong class="accent-red">型</strong>で安心して<span class="underline-strong">機械に任せられる範囲を増やす</span>ことで<br>開発速度を向上させたい
+
+<!--
+アジャイルはスピードが重要
+
+良いものを早く作っても、情報漏洩で一撃で逆転される可能性
+
+型で安心して機械に任せられる範囲を増やす -> 開発速度向上
+-->
 
 ---
 
@@ -78,11 +90,17 @@ class: roomy roomy-xl
   <li>有効な入力はすべて通す必要がある(可用性)</li>
 </ul>
 
+<!--
+今日扱う例はユーザの入力チェック
+
+不正な入力は通しては行けないが、有効な入力はすべて通す必要がある
+-->
+
 ---
 class: code-19
 ---
 
-## バリデーションした後も`String`型のまま
+## バリデーション: 通過後も`String`型のまま
 
 <div class="pf-center">
 
@@ -101,6 +119,13 @@ class: code-19
 <p class="pf-legend">返るのは<code>Bool</code>だけで、<code>"AB1234"</code>は<code>String</code>のまま</p>
 
 </div>
+
+<!--
+バリデーションをする。
+処理の前に正しい入力か判定してTure/Falseを返す。
+
+型は変わらない
+-->
 
 ---
 
@@ -122,10 +147,9 @@ sequenceDiagram
 </div>
 
 <MermaidBubble actor="S" at="i2" :tip-dy="-70" :top="20" text="検証済みか?\nコードを辿らないと\nわからない" />
-<MermaidBubble actor="S" at="i2" :tip-dy="-12" :top="160" text="後続の処理で\n値が変わったかも?\n→ 再チェックすべき?" />
 
 <!--
-きちんと図を説明する
+バリデーションは型が変わらないので、コードを辿らないと前段階でバリデーション済みなのかがわからない。
 -->
 
 ---
@@ -138,13 +162,14 @@ class: text-center
 型で入力されたユーザIDが仕様を満たしているかをコンパイラに確認してほしい
 
 <!--
+というわけで、型の視点からこの問題を解決します
 -->
 
 ---
 class: code-19
 ---
 
-## パーサーを通った後に`UserId`型に変える
+## パーサーを通過後、`UserIdStr`型に変える
 
 Parse, don't validate
 
@@ -153,11 +178,11 @@ Parse, don't validate
   <div class="pf-arrow">⟶</div>
   <div class="pf-parser pf-parser-shared">parseUserId</div>
   <div class="pf-arrow">⟶</div>
-  <div class="pf-out pf-ok"><code>Right (UserId "AB1234")</code><span class="pf-type">Either String <span class="pf-hl">UserId</span></span></div>
+  <div class="pf-out pf-ok"><code>Right (UserIdStr "AB1234")</code><span class="pf-type">Either String <span class="pf-hl">UserIdStr</span></span></div>
   <div class="pf-in"><code>"ab1234"</code><span class="pf-type">String</span></div>
   <div class="pf-arrow">⟶</div>
   <div class="pf-arrow">⟶</div>
-  <div class="pf-out pf-ng"><code>Left "invalid user id"</code><span class="pf-type">Either String UserId</span></div>
+  <div class="pf-out pf-ng"><code>Left "invalid user id"</code><span class="pf-type">Either String UserIdStr</span></div>
 </div>
 
 <p class="pf-legend"><code>Right</code> = 成功 / <code>Left</code> = 失敗</p>
@@ -167,14 +192,15 @@ Parse, don't validate
 パーサーとは、構造化されてない入力を受とり、より構造化された出力を生成する関数のこと
 
 <!--
+やることはシンプルでパースを通過後に型を変える。
 Parse, don't validateは関数型で言われている概念。
-Haskellはデフォルトでイミュータブルだが、イミュータブルじゃないと完全には保証できなさそう
-境界でバリデーションしつつ、イミュータブルを前提にすれば型に入力チェック済みという情報が残る。
+
+バリデーションはString -> StringだったところをパーサーはString -> UserIdStr
 -->
 
 ---
 
-## 後続の処理が安心してデータを使える
+## 後続の処理が機械的に検証済みと判断できる
 
 <div class="diagram-full">
 
@@ -186,22 +212,30 @@ sequenceDiagram
     participant S as 後続の処理
     U->>C: uid :: String
     C->>C: parseUserId uid
-    C->>S: uid :: UserId
+    C->>S: uid :: UserIdStr
 ```
 
 </div>
 
-<MermaidHighlight text="UserId" />
-<MermaidBubble actor="S" at="i2" :tip-dy="10" :top="120" text="UserId なので\n検証済みと\n型でわかる" />
+<MermaidHighlight text="UserIdStr" />
+<MermaidBubble actor="S" at="i2" :tip-dy="10" :top="120" text="UserIdStr なので\n検証済みと\n型でわかる" />
+
+<!--
+これにより、型にチェック済みという情報が残る。
+機械的に検証済みと判断可能に
+-->
 
 ---
 layout: center
 class: text-center
 ---
 
-次にやりたくなるのは
+次に気になるのは
+# パーサーが正しく振る舞うことを型で保証できるか?
 
-# パーサーが正しく振る舞うことを型で保証したい
+<!--
+パーサーが正しく振る舞うことも型で保証できないか?
+-->
 
 ---
 
@@ -210,21 +244,21 @@ class: text-center
 ユーザIDの要件: 英大文字2文字 + 数字4文字
 
 <div class="set-map">
-<svg viewBox="0 0 900 400" width="720" height="320" role="img" aria-label="String の集合を parseUserId で Either String UserId の集合へ写す図">
+<svg viewBox="0 0 900 400" width="720" height="320" role="img" aria-label="String の集合を parseUserId で Either String UserIdStr の集合へ写す図">
   <defs>
     <marker id="set-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" style="fill: #000" />
     </marker>
   </defs>
   <text x="160" y="30" class="set-label">String</text>
-  <text x="680" y="30" class="set-label">Either String UserId</text>
+  <text x="680" y="30" class="set-label">Either String UserIdStr</text>
   <ellipse cx="160" cy="215" rx="120" ry="165" class="set-circle" />
   <ellipse cx="680" cy="215" rx="210" ry="165" class="set-circle" />
   <text x="160" y="133" class="set-elem set-code">"AB1234"</text>
   <text x="160" y="213" class="set-elem set-code">"ab1234"</text>
   <text x="160" y="293" class="set-elem set-code">"AB12"</text>
   <text x="160" y="353" class="set-elem">⋮</text>
-  <text x="680" y="153" class="set-elem set-code set-sm">Right (UserId "AB1234")</text>
+  <text x="680" y="153" class="set-elem set-code set-sm">Right (UserIdStr "AB1234")</text>
   <text x="680" y="273" class="set-elem set-code set-sm">Left "invalid user id"</text>
   <line x1="240" y1="125" x2="495" y2="145" class="set-arrow" />
   <line x1="240" y1="205" x2="510" y2="258" class="set-arrow" />
@@ -235,24 +269,22 @@ class: text-center
 
 <p class="set-map-note">どんな入力が来ても正しく振る舞う必要がある</p>
 
-<div class="source-link"><a href="https://qiita.com/sigma_devsecops/items/bffb63600a1d5508e1ea" target="_blank" rel="noopener">(厳密にはボトムがある): https://qiita.com/sigma_devsecops/items/bffb63600a1d5508e1ea</a></div>
+<div class="source-link"><a href="https://qiita.com/sigma_devsecops/items/bffb63600a1d5508e1ea" target="_blank" rel="noopener">(厳密にはHaskellにはボトムがある): https://qiita.com/sigma_devsecops/items/bffb63600a1d5508e1ea</a></div>
 
 <!--
-Haskellは純粋関数で、数学でいう写像に対応する。
-写像と言うからには関数はすべての入力に対して正しく振る舞う必要がある。
+パーサーはどんな入力が来ても正しく振る舞う必要がある。
+仕様: 英大文字2文字 + 数字4文字のものだけ通したい
 -->
 
 ---
 class: code-26
 ---
 
-## 型では、パーサーが仕様どおりかわからない
+## 型だけでは、パーサーが仕様を正しく反映しているか不明
 
 ```haskell
-parseUserId :: String -> Either String UserId
+parseUserId :: String -> Either String UserIdStr
 ```
-
-実装のうち、正規表現の部分だけ抜き出すと
 
 ```haskell
 "[A-Z]{2}[0-9]{4}"
@@ -271,28 +303,42 @@ parseUserId :: String -> Either String UserId
 
 </div>
 
+実装の質を保証するために、テストの質が重要に
+
 <!--
-型が保証するのは、StringからEither String UserIdを返すことだけ。
-全ての入力で正しく振る舞うかは、型だけではわからない。
+型が保証するのは、StringからUserIdStrになることだけ。
+全ての入力で正しく振る舞うかは、型だけではわからないため、実装の質はテストで担保するしかない
 -->
 
 ---
 class: roomy roomy-xl
 ---
 
-## 型でユーザIDの仕様を表現してコンパイラにチェックさせたい
+## 型で仕様を表現して、検証コストを下げたい
 
 <div class="flow">
-  <div class="flow-box">ユーザIDの仕様(英大文字2つ+数字4つ)はString型で表現できない</div>
-  <svg class="flow-arrow" viewBox="0 0 60 44" aria-hidden="true"><polygon points="18,0 42,0 42,20 58,20 30,44 2,20 18,20" /></svg>
-  <div class="flow-box">パーサーがユーザIDの仕様を満たしているかはテストで担保</div>
-  <svg class="flow-arrow" viewBox="0 0 60 44" aria-hidden="true"><polygon points="18,0 42,0 42,20 58,20 30,44 2,20 18,20" /></svg>
-  <div class="flow-box flow-goal"><ruby>篩<rt>ふるい</rt></ruby>型(Refinement Type)ユーザIDの仕様を型で表現できないか</div>
+  <div class="flow-box">テストを使う場合、テストの正しさを人間が判断する必要がある</div>
+  <div class="flow-box flow-goal"><ruby>篩<rt>ふるい</rt></ruby>型ユーザIDの仕様を型で表現し、機械に任せる</div>
 </div>
 
-<PublicImg src="/furui.png" alt="ふるいにかけるイラスト" class="sieve-img" />
+<div class="sieve-row">
+  <PublicImg src="/furui.png" alt="ふるいにかけるイラスト" class="sieve-img" />
+  <svg class="sieve-arrow" viewBox="0 0 44 60" aria-hidden="true"><polygon points="0,18 20,18 20,2 44,30 20,58 20,42 0,42" /></svg>
+  <div class="sieve-runner">
+    <PublicImg src="/program-fast.png" alt="速く走るプログラムのイラスト" class="sieve-img sieve-fast" />
+    <PublicImg src="/shield.png" alt="盾のイラスト" class="sieve-shield" />
+  </div>
+</div>
 
-<div class="source-link"><a href="https://www.irasutoya.com/2017/04/blog-post_544.html" target="_blank" rel="noopener">出典: いらすとや</a></div>
+<div class="source-link">出典: いらすとや(<a href="https://www.irasutoya.com/2017/04/blog-post_544.html" target="_blank" rel="noopener">ふるい</a> / <a href="https://www.irasutoya.com/2017/10/blog-post_362.html" target="_blank" rel="noopener">速いプログラム</a> / <a href="https://www.irasutoya.com/2015/01/blog-post_73.html" target="_blank" rel="noopener">盾</a>)</div>
+
+<!--
+テストを使う場合、テストの正しさを担保するのは人間。検証コストが高い。
+
+型に寄せられれば機械に任せられる
+
+篩型を導入し、検証コストを下げる
+-->
 
 ---
 class: code-16
@@ -303,7 +349,7 @@ class: code-16
 <div class="refine">
 <div>
 
-- 既存の型に述語(論理式)を付ける
+- 既存の型に論理式を付けたもの
 - `{v: 型名 | 満たすべき条件}`
 
 ユーザIDが6文字であることを示す型
@@ -312,7 +358,7 @@ class: code-16
 {-@ type UserIdStr = {v:String | len v == 6} @-}
 ```
 
-<p class="rf-note">6文字でない入力を通すパーサーは<br><strong class="accent-red">コンパイルエラー</strong>に</p>
+<p class="rf-note">6文字でない入力を通すパーサーを実装すると<br><strong class="accent-red">コンパイルで落ちる</strong></p>
 
 </div>
 <svg viewBox="0 0 360 400" width="300" height="333" role="img" aria-label="String 全体の集合の中に、6文字の文字列だけの部分集合がある図。小文字始まりの ab1234 も6文字なので部分集合に入り、書式は実装で弾くと吹き出しで示す">
@@ -329,17 +375,20 @@ class: code-16
 </svg>
 </div>
 
+<PublicImg src="/liquidhaskell-logo.png" alt="LiquidHaskellのロゴ" class="corner-logo" />
+
 <!--
-文字数のチェックを実行時ではなく型(コンパイル時)に寄せられる。
-文字の性質(英大文字・数字)は一旦正規表現で担保する。
-=~ の結果はソルバーにはわからないので、length s == 6 を書き忘れるとコンパイルエラーになる。
+篩型は既存の型に論理式をつけたもの
+
+この型はユーザIDが6文字であることを示す方
+6文字でない入力を通すパーサーの実装はコンパイラで弾ける
 -->
 
 ---
 class: code-16
 ---
 
-## 他の仕様も篩型に寄せる
+## ユーザIDの仕様を完全に反映した篩型
 
 <div class="refine">
 <div>
@@ -354,13 +403,13 @@ isUserIdFmt [a, b, c, d, e, f] =
     && isDigitC d && isDigitC e && isDigitC f
 isUserIdFmt _ = False
 ```
-上の制約を満たす型を`UserIDStr`とする
+上の制約を満たす型を`UserIdStr`とする
 
 ```haskell
 {-@ type UserIdStr = {v:String | isUserIdFmt v} @-}
 ```
 
-ユーザIDの仕様を型で表現できた。
+ユーザIDの仕様を満たさないパーサーはコンパイルエラーになるため、必ず誤りに気がつける
 
 
 </div>
@@ -378,17 +427,19 @@ isUserIdFmt _ = False
 </svg>
 </div>
 
-<!--
-小文字始まりの "ab1234" は6文字なので len v == 6 は満たすが、isUserIdFmt v を満たさないので UserIdStr から外れる。
-値を入れて検査する例は sample/liquid/UserIdFormatValues.hs (ok は通り、ng の行だけ落ちる)。
--->
+<PublicImg src="/liquidhaskell-logo.png" alt="LiquidHaskellのロゴ" class="corner-logo" />
 
+<!--
+より複雑な型を作れば、英大文字2つ+数字4つという仕様を満たす型を作れる。
+
+作り方としては、制約条件を書き、それを満たすものだけをUserIdStrにする
+-->
 
 ---
 class: code-19
 ---
 
-## 篩型で書いた性質はSMTソルバーで検証できる
+## 篩型の正しさはSMTソルバーで検証できる
 
 <div class="verify-compare">
   <div class="vc-panel">
@@ -407,15 +458,14 @@ class: code-19
   </div>
 </div>
 
-### テストと異なり、関数が全入力に対して成り立つことを証明できる!
+### テストと異なり、パーサーが全入力に対して正しいことを証明できる!
 
--> 型に書いた仕様を人間が確認するだけで、パーサーのふるまいが正しいとわかる
+-> テストの質に依存せず、品質を評価できる
 
 <!--
-実行結果は sample/liquid/UserIdFormat.hs を nix develop .#liquid のシェルで検査したもの。
--fno-code は実行ファイルを作らずに検査だけを行うオプション。
+篩型の正しさはSMTソルバーで検証する。
 
-篩型で書いた性質はSMTソルバーで検証できる。
+テストとことなり、パーサーが全入力に対して成り立つことを証明できる
 -->
 
 ---
@@ -433,7 +483,9 @@ class: code-18
 </div>
 
 <!--
-クセがあるよということだけ話して終わる。
+もちろん制約はある。
+
+ソルバーに合わせた書き方をする必要があるが、AIを活用すればコストが踏み倒せそう
 -->
 
 ---
@@ -459,10 +511,18 @@ class: roomy
 </div>
 </div>
 
-- 型で表現できることが増えるとコンパイラで検証できることが増えて楽できる
-- 人間のやること
-  - 型に書いた性質と仕様が一致しているかを確認する
-  - 仕様が正しいか、足りない仕様を聞き出すコミュニケーション
+- **型を活用し、機械で検証できることを増やすことで開発速度を上げられる**
+- 銀の弾丸ではない
+  - 仕様そのものの正しさは保証しない
+  - 型に書いた性質が仕様と一致していることは確認が必要
+
+<!--
+型で保証できる領域を増やそうとすると最近話題の形式検証へ実はたどり着く。
+
+型を活用し、機械で検証できることを増やすことで開発速度をあげる
+
+ただし、銀の弾丸ではない。
+-->
 
 ---
 layout: center
@@ -499,3 +559,6 @@ class: xmas
   </div>
 </div>
 
+<!--
+Haskellは強い型が使える良い言語です。ぜひアドカレをフォローしてね。
+-->

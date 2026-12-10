@@ -8,12 +8,12 @@ import Data.Either (isLeft, isRight)
 import Test.Hspec (Spec, describe, hspec, it, shouldSatisfy)
 import Text.Regex.TDFA ((=~))
 
-newtype UserId = UserId String
+newtype UserIdStr = UserIdStr String
   deriving (Show)
 
-parseUserId :: String -> Either String UserId
+parseUserId :: String -> Either String UserIdStr
 parseUserId s
-  | s =~ "^[A-Z]{2}[0-9]{3}$" = Right $ UserId s -- 4と3を間違えたがコンパイルは通る
+  | s =~ "^[A-Z]{2}[0-9]{3}$" = Right $ UserIdStr s -- 4と3を間違えたがコンパイルは通る
   | otherwise = Left $ "invalid user id: " ++ s
 
 spec :: Spec

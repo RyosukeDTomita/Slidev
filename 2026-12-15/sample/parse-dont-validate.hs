@@ -4,10 +4,10 @@
 --   実行: runghc parse-dont-validate.hs
 module Main (main) where
 
-import UserId (UserId, parseUserId, unUserId)
+import UserId (UserIdStr, parseUserId, unUserId)
 
--- | UserId を受け取るので、検証済みなのが型からわかる (再検証不要)
-suspendAccount :: UserId -> IO ()
+-- | UserIdStr を受け取るので、検証済みなのが型からわかる (再検証不要)
+suspendAccount :: UserIdStr -> IO ()
 suspendAccount uid = putStrLn $ "suspend: " ++ unUserId uid
 
 -- | 境界 (Controller) で 1 回だけパースする
@@ -22,4 +22,4 @@ main = do
   controller "AB1234"
   controller "' OR '1'='1"
 
--- suspendAccount (UserId "x") -- コンストラクタは非公開なのでコンパイルエラー
+-- suspendAccount (UserIdStr "x") -- コンストラクタは非公開なのでコンパイルエラー
