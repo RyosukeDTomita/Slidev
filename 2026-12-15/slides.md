@@ -86,8 +86,8 @@ class: roomy roomy-xl
 </div>
 
 <ul class="ic-notes">
-  <li>不正な入力を通すのは<strong class="accent-red">セキュリティリスク</strong>がある</li>
-  <li>有効な入力はすべて通す必要がある(可用性)</li>
+  <li>有効な入力だけを通す必要がある</li>
+  <li>不正な入力を通すのは<strong class="accent-red">セキュリティリスク</strong>になりうる</li>
 </ul>
 
 <!--
@@ -134,19 +134,23 @@ class: code-19
 <div class="diagram-full">
 
 ```mermaid {scale: 1.15}
-%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#000000', 'primaryTextColor': '#000000', 'lineColor': '#000000', 'actorBkg': '#ffffff', 'actorBorder': '#000000', 'actorTextColor': '#000000', 'actorLineColor': 'rgba(0, 0, 0, 0.8)', 'signalColor': '#000000', 'signalTextColor': '#000000', 'noteBkgColor': '#fff5ad', 'noteBorderColor': '#aaaa33', 'noteTextColor': '#000000'}, 'sequence': {'mirrorActors': false, 'width': 120, 'height': 50, 'actorMargin': 16, 'boxMargin': 4, 'noteMargin': 4, 'messageMargin': 22}}}%%
+%%{init: {'theme': 'base', 'themeCSS': '.loopText { transform: translateX(43px); } .sectionTitle { transform: translateX(68px); }', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#000000', 'primaryTextColor': '#000000', 'lineColor': '#000000', 'actorBkg': '#ffffff', 'actorBorder': '#000000', 'actorTextColor': '#000000', 'actorLineColor': 'rgba(0, 0, 0, 0.8)', 'signalColor': '#000000', 'signalTextColor': '#000000', 'noteBkgColor': '#fff5ad', 'noteBorderColor': '#aaaa33', 'noteTextColor': '#000000'}, 'sequence': {'mirrorActors': false, 'width': 120, 'height': 50, 'actorMargin': 16, 'boxMargin': 4, 'noteMargin': 4, 'messageMargin': 22}}}%%
 sequenceDiagram
     participant U as ユーザ
     participant C as Controller
     participant S as 後続の処理
     U->>C: uid :: String
     C->>C: isValidUserId uid
-    C->>S: uid :: String
+    alt True
+        C->>S: uid :: String
+    else False
+        C->>U: err :: String
+    end
 ```
 
 </div>
 
-<MermaidBubble actor="S" at="i2" :tip-dy="-70" :top="20" text="検証済みか?\nコードを辿らないと\nわからない" />
+<MermaidBubble actor="S" at="i3" :tip-dy="0" :top="155" text="検証済みか?\nコードを辿らないと\nわからない" />
 
 <!--
 バリデーションは型が変わらないので、コードを辿らないと前段階でバリデーション済みなのかがわからない。
@@ -169,11 +173,11 @@ class: text-center
 class: code-19
 ---
 
-## パーサーを通過後、`UserIdStr`型に変える
+## パーサーは通過後、`UserIdStr`型に変える
 
 Parse, don't validate
 
-<div class="parse-flow">
+<div class="parse-flow pf-out-oneline">
   <div class="pf-in"><code>"AB1234"</code><span class="pf-type">String</span></div>
   <div class="pf-arrow">⟶</div>
   <div class="pf-parser pf-parser-shared">parseUserId</div>
@@ -185,17 +189,16 @@ Parse, don't validate
   <div class="pf-out pf-ng"><code>Left "invalid user id"</code><span class="pf-type">Either String UserIdStr</span></div>
 </div>
 
-<p class="pf-legend"><code>Right</code> = 成功 / <code>Left</code> = 失敗</p>
+<p class="pf-legend"><code>(失敗時も値を返すために、Right</code> = 成功 / <code>Left</code> = 失敗)</p>
 
 <div class="source-link"><a href="https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/" target="_blank" rel="noopener">出典: https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/</a></div>
 
 パーサーとは、構造化されてない入力を受とり、より構造化された出力を生成する関数のこと
 
 <!--
-やることはシンプルでパースを通過後に型を変える。
-Parse, don't validateは関数型で言われている概念。
+バリデーションの例はStringのまま処理が進んでいたが、パーサーはUserIdStrに通過後に変える。
 
-バリデーションはString -> StringだったところをパーサーはString -> UserIdStr
+パーサーが失敗次も値を返すためにRight Leftあついているが一旦気にしなくてよい
 -->
 
 ---
@@ -205,20 +208,24 @@ Parse, don't validateは関数型で言われている概念。
 <div class="diagram-full">
 
 ```mermaid {scale: 1.15}
-%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#000000', 'primaryTextColor': '#000000', 'lineColor': '#000000', 'actorBkg': '#ffffff', 'actorBorder': '#000000', 'actorTextColor': '#000000', 'actorLineColor': 'rgba(0, 0, 0, 0.8)', 'signalColor': '#000000', 'signalTextColor': '#000000', 'noteBkgColor': '#fff5ad', 'noteBorderColor': '#aaaa33', 'noteTextColor': '#000000'}, 'sequence': {'mirrorActors': false, 'width': 120, 'height': 50, 'actorMargin': 16, 'boxMargin': 4, 'noteMargin': 4, 'messageMargin': 22}}}%%
+%%{init: {'theme': 'base', 'themeCSS': '.loopText { transform: translateX(43px); } .sectionTitle { transform: translateX(68px); }', 'themeVariables': {'primaryColor': '#ffffff', 'primaryBorderColor': '#000000', 'primaryTextColor': '#000000', 'lineColor': '#000000', 'actorBkg': '#ffffff', 'actorBorder': '#000000', 'actorTextColor': '#000000', 'actorLineColor': 'rgba(0, 0, 0, 0.8)', 'signalColor': '#000000', 'signalTextColor': '#000000', 'noteBkgColor': '#fff5ad', 'noteBorderColor': '#aaaa33', 'noteTextColor': '#000000'}, 'sequence': {'mirrorActors': false, 'width': 120, 'height': 50, 'actorMargin': 16, 'boxMargin': 4, 'noteMargin': 4, 'messageMargin': 22}}}%%
 sequenceDiagram
     participant U as ユーザ
     participant C as Controller
     participant S as 後続の処理
     U->>C: uid :: String
     C->>C: parseUserId uid
-    C->>S: uid :: UserIdStr
+    alt Right uid
+        C->>S: uid :: UserIdStr
+    else Left err
+        C->>U: err :: String
+    end
 ```
 
 </div>
 
 <MermaidHighlight text="UserIdStr" />
-<MermaidBubble actor="S" at="i2" :tip-dy="10" :top="120" text="UserIdStr なので\n検証済みと\n型でわかる" />
+<MermaidBubble actor="S" at="i3" :tip-dy="0" :top="155" text="UserIdStr なので\n検証済みと\n型でわかる" />
 
 <!--
 これにより、型にチェック済みという情報が残る。
@@ -251,19 +258,19 @@ class: text-center
     </marker>
   </defs>
   <text x="160" y="30" class="set-label">String</text>
-  <text x="680" y="30" class="set-label">Either String UserIdStr</text>
+  <text x="650" y="30" class="set-label">Either String UserIdStr</text>
   <ellipse cx="160" cy="215" rx="120" ry="165" class="set-circle" />
-  <ellipse cx="680" cy="215" rx="210" ry="165" class="set-circle" />
+  <ellipse cx="650" cy="215" rx="245" ry="165" class="set-circle" />
   <text x="160" y="133" class="set-elem set-code">"AB1234"</text>
   <text x="160" y="213" class="set-elem set-code">"ab1234"</text>
   <text x="160" y="293" class="set-elem set-code">"AB12"</text>
   <text x="160" y="353" class="set-elem">⋮</text>
-  <text x="680" y="153" class="set-elem set-code set-sm">Right (UserIdStr "AB1234")</text>
-  <text x="680" y="273" class="set-elem set-code set-sm">Left "invalid user id"</text>
-  <line x1="240" y1="125" x2="495" y2="145" class="set-arrow" />
-  <line x1="240" y1="205" x2="510" y2="258" class="set-arrow" />
-  <line x1="215" y1="285" x2="510" y2="268" class="set-arrow" />
-  <text x="390" y="110" class="set-op set-code">parseUserId</text>
+  <text x="650" y="180" class="set-elem set-code set-sm">Right (UserIdStr "AB1234")</text>
+  <text x="650" y="275" class="set-elem set-code set-sm">Left "invalid user id"</text>
+  <line x1="240" y1="125" x2="445" y2="170" class="set-arrow" />
+  <line x1="240" y1="205" x2="475" y2="262" class="set-arrow" />
+  <line x1="215" y1="285" x2="475" y2="270" class="set-arrow" />
+  <text x="345" y="110" class="set-op set-code">parseUserId</text>
 </svg>
 </div>
 
