@@ -17,3 +17,6 @@ result-*
 
 # Liquid Haskell の検査結果キャッシュ
 .liquid/
+
+# Claude Code の worktree (gitlink として誤コミットされると CI の checkout が落ちる)
+.claude/worktrees/
