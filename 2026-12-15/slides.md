@@ -1,6 +1,6 @@
 ---
 theme: default
-title: "型で開発を安全に加速する"
+title: "Haskellから学んだ検証しやすいコードの書き方"
 info: 型システムで保証できる範囲を探る
 author: sigma (Ryosuke Tomita)
 favicon: /favicon.png
@@ -13,9 +13,7 @@ seoMeta:
 mdc: true
 ---
 
-# 型で開発を安全に加速する
-
-## with Haskell
+# Haskellから学んだ検証しやすいコードの書き方
 
 <div class="cover-author">
   <span>sigma (Ryosuke Tomita)</span>
@@ -36,18 +34,16 @@ class: roomy roomy-xl
 
 ## 今日話すこと
 
-アジャイルは<strong>スピード</strong>が重要!
-
-だが、速く良いプロダクトを作っても、セキュリティで足元をすくわれる
-
-<strong class="accent-red">型</strong>で安心して<span class="underline-strong">機械に任せられる範囲を増やす</span>ことで<br>開発速度を向上させたい
+- アジャイルは<strong>スピード</strong>が重要!
+- **検証のしやすい**コードを書ければ、開発スピードが上がる
+- 関数型言語の一つ、Haskellから学んだことを紹介
 
 <!--
-アジャイルはスピードが重要
+今日話すことは読まない
 
-良いものを早く作っても、情報漏洩で一撃で逆転される可能性
+アジャイルはスピード重要で検証しやすいコードを書ければスピードが上がる
 
-型で安心して機械に任せられる範囲を増やす -> 開発速度向上
+検証のしやすさ等観点で関数型言語Haskellから学んだことを紹介する
 -->
 
 ---
@@ -57,7 +53,7 @@ class: roomy roomy-xl
 ユーザIDの要件: 英大文字2文字 + 数字4文字
 
 <div class="input-check">
-<svg viewBox="0 0 860 260" width="800" height="242" role="img" aria-label="ユーザがフォームにユーザIDを入力して送信し、サーバーがその入力を検証する図">
+<svg viewBox="0 0 860 260" width="800" height="242" role="img" aria-label="ユーザがフォームにユーザIDを入力して送信し、サーバーがその入力をチェックする図">
   <defs>
     <marker id="ic-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" style="fill: #000" />
@@ -80,27 +76,24 @@ class: roomy roomy-xl
   <rect x="580" y="40" width="200" height="50" rx="6" class="ic-line" />
   <rect x="580" y="100" width="200" height="50" rx="6" class="ic-line" />
   <rect x="580" y="160" width="200" height="40" rx="6" class="ic-check" />
-  <text x="680" y="187" class="ic-small ic-bold">検証する</text>
+  <text x="680" y="187" class="ic-small ic-bold">チェックする</text>
   <text x="680" y="232" class="ic-label">サーバー</text>
 </svg>
 </div>
 
-<ul class="ic-notes">
-  <li>有効な入力だけを通す必要がある</li>
-  <li>不正な入力を通すのは<strong class="accent-red">セキュリティリスク</strong>になりうる</li>
-</ul>
-
 <!--
 今日扱う例はユーザの入力チェック
 
-不正な入力は通しては行けないが、有効な入力はすべて通す必要がある
+英大文字2文字+数字4文字のユーザIDをユーザが送信する
+
+サーバで不正な入力でないことをチェックする
 -->
 
 ---
 class: code-19
 ---
 
-## バリデーション: 通過後も`String`型のまま
+## バリデーション: ユーザIDのチェック結果をBoolで返す
 
 <div class="pf-center">
 
@@ -116,15 +109,15 @@ class: code-19
   <div class="pf-out"><code>False</code><span class="pf-type">Bool</span></div>
 </div>
 
-<p class="pf-legend">返るのは<code>Bool</code>だけで、<code>"AB1234"</code>は<code>String</code>のまま</p>
+- チェック結果(Bool)を元に処理を分岐させる
+- バリデーション通過後も同じ変数を使う
 
 </div>
 
 <!--
-バリデーションをする。
-処理の前に正しい入力か判定してTure/Falseを返す。
+バリデーションはチェックした結果を元に処理を分岐させる方法。
 
-型は変わらない
+ユーザIDはバリデーション通過後も同じ変数を使う
 -->
 
 ---
@@ -150,30 +143,17 @@ sequenceDiagram
 
 </div>
 
-<MermaidBubble actor="S" at="i3" :tip-dy="0" :top="155" text="検証済みか?\nコードを辿らないと\nわからない" />
+<MermaidBubble actor="S" at="i3" :tip-dy="0" :top="155" text="チェック済みか?\nコードを辿らないと\nわからない" />
 
 <!--
-バリデーションは型が変わらないので、コードを辿らないと前段階でバリデーション済みなのかがわからない。
+バリデーションはチェック済みかわかりにくい
+
+使っている変数にチェック済みという情報が残っていないので、後続の処理を書く際にチェック済みかどうかを遡って確認する必要がある。
 -->
 
 ---
-layout: center
-class: text-center
----
 
-# この問題を型で解決したい!
-
-型で入力されたユーザIDが仕様を満たしているかをコンパイラに確認してほしい
-
-<!--
-というわけで、型の視点からこの問題を解決します
--->
-
----
-class: code-19
----
-
-## パーサーは通過後、`UserIdStr`型に変える
+## パーサー: 通過後、`UserIdStr`型の新しい値を返す
 
 Parse, don't validate
 
@@ -186,24 +166,24 @@ Parse, don't validate
   <div class="pf-in"><code>"ab1234"</code><span class="pf-type">String</span></div>
   <div class="pf-arrow">⟶</div>
   <div class="pf-arrow">⟶</div>
-  <div class="pf-out pf-ng"><code>Left "invalid user id"</code><span class="pf-type">Either String UserIdStr</span></div>
+  <div class="pf-out pf-ng"><code>Left "invalid user id"</code><span class="pf-type">Either <span class="pf-hl">String</span> UserIdStr</span></div>
 </div>
 
-<p class="pf-legend"><code>(失敗時も値を返すために、Right</code> = 成功 / <code>Left</code> = 失敗)</p>
+<p class="pf-legend"><code>(失敗も値で表すために、Right</code> = 成功 / <code>Left</code> = 失敗)</p>
 
 <div class="source-link"><a href="https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/" target="_blank" rel="noopener">出典: https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/</a></div>
 
 パーサーとは、構造化されてない入力を受とり、より構造化された出力を生成する関数のこと
 
 <!--
-バリデーションの例はStringのまま処理が進んでいたが、パーサーはUserIdStrに通過後に変える。
+Haskellではバリデーションの代わりにパーサーという概念を使う。
 
-パーサーが失敗次も値を返すためにRight Leftあついているが一旦気にしなくてよい
+Stringで受け取ったユーザIDパースし、正しい入力ならUserIdStrという型で新しい値を返し、不正な入力ならString型でエラーメッセージを返す。
 -->
 
 ---
 
-## 後続の処理が機械的に検証済みと判断できる
+## パーサーは後続の処理を書く際にチェック済みがわかる
 
 <div class="diagram-full">
 
@@ -225,11 +205,11 @@ sequenceDiagram
 </div>
 
 <MermaidHighlight text="UserIdStr" />
-<MermaidBubble actor="S" at="i3" :tip-dy="0" :top="155" text="UserIdStr なので\n検証済みと\n型でわかる" />
+<MermaidBubble actor="S" at="i3" :tip-dy="0" :top="155" text="UserIdStr なので\nチェック済みと\n型でわかる" />
 
 <!--
 これにより、型にチェック済みという情報が残る。
-機械的に検証済みと判断可能に
+型がUserIdStrの時点で前の処理を見なくてもバリデーションされていることが一目でわかる
 -->
 
 ---
@@ -237,16 +217,15 @@ layout: center
 class: text-center
 ---
 
-次に気になるのは
-# パーサーが正しく振る舞うことを型で保証できるか?
+# そもそもパーサーが正しく振る舞うのか<br>どう検証する?
 
 <!--
-パーサーが正しく振る舞うことも型で保証できないか?
+そもそもパーサーが正しく動いている必要があるよね。
 -->
 
 ---
 
-## ユーザIDの仕様を満たす入力だけを通したい
+## パーサーはユーザIDの仕様を満たす入力だけを通す必要がある
 
 ユーザIDの要件: 英大文字2文字 + 数字4文字
 
@@ -274,13 +253,12 @@ class: text-center
 </svg>
 </div>
 
-<p class="set-map-note">どんな入力が来ても正しく振る舞う必要がある</p>
 
 <div class="source-link"><a href="https://qiita.com/sigma_devsecops/items/bffb63600a1d5508e1ea" target="_blank" rel="noopener">(厳密にはHaskellにはボトムがある): https://qiita.com/sigma_devsecops/items/bffb63600a1d5508e1ea</a></div>
 
 <!--
-パーサーはどんな入力が来ても正しく振る舞う必要がある。
-仕様: 英大文字2文字 + 数字4文字のものだけ通したい
+パーサーは、
+仕様: 英大文字2文字 + 数字4文字以外を通してはいけない。どんな入力に対しても正しく振る舞う必要がある。
 -->
 
 ---
@@ -310,11 +288,14 @@ parseUserId :: String -> Either String UserIdStr
 
 </div>
 
-実装の質を保証するために、テストの質が重要に
+テストケースの質が悪いと実装の誤りを見逃す
 
 <!--
-型が保証するのは、StringからUserIdStrになることだけ。
-全ての入力で正しく振る舞うかは、型だけではわからないため、実装の質はテストで担保するしかない
+型が保証するのは、パーサーがStringを受け取り、Either String UserIdStrを返すことだけ。
+
+実装が誤っている、今回の例だと正規表現をミスっている場合であってもコンパイルが通る。
+
+テストケースの質が悪いと実装の誤りを見逃す
 -->
 
 ---
@@ -324,8 +305,8 @@ class: roomy roomy-xl
 ## 型で仕様を表現して、検証コストを下げたい
 
 <div class="flow">
-  <div class="flow-box">テストを使う場合、テストの正しさを人間が判断する必要がある</div>
-  <div class="flow-box flow-goal"><ruby>篩<rt>ふるい</rt></ruby>型ユーザIDの仕様を型で表現し、機械に任せる</div>
+  <div class="flow-box">課題: テストの正しさを人間が判断する必要があり、検証コストが高い</div>
+  <div class="flow-box flow-goal"><ruby>篩<rt>ふるい</rt></ruby>型ユーザIDの仕様を型で表現し、機械で実装を検証</div>
 </div>
 
 <div class="sieve-row">
@@ -340,11 +321,9 @@ class: roomy roomy-xl
 <div class="source-link">出典: いらすとや(<a href="https://www.irasutoya.com/2017/04/blog-post_544.html" target="_blank" rel="noopener">ふるい</a> / <a href="https://www.irasutoya.com/2017/10/blog-post_362.html" target="_blank" rel="noopener">速いプログラム</a> / <a href="https://www.irasutoya.com/2015/01/blog-post_73.html" target="_blank" rel="noopener">盾</a>)</div>
 
 <!--
-テストを使う場合、テストの正しさを担保するのは人間。検証コストが高い。
+テストを使う場合、テストケースが十分かを担保するのは人間。カバレッジ100でもフレーキーテストかもしれない。
 
-型に寄せられれば機械に任せられる
-
-篩型を導入し、検証コストを下げる
+篩型を導入し、ユーザIDの仕様を型で表現することで機械に実装を検証してもらう
 -->
 
 ---
@@ -356,7 +335,8 @@ class: code-16
 <div class="refine">
 <div>
 
-- 既存の型に論理式を付けたもの
+- Liquid Haskell(外部ライブラリ)の例
+- 篩型: 既存の型に論理式を付けたもの
 - `{v: 型名 | 満たすべき条件}`
 
 ユーザIDが6文字であることを示す型
@@ -365,7 +345,7 @@ class: code-16
 {-@ type UserIdStr = {v:String | len v == 6} @-}
 ```
 
-<p class="rf-note">6文字でない入力を通すパーサーを実装すると<br><strong class="accent-red">コンパイルで落ちる</strong></p>
+<p class="rf-note">6文字でない入力を通すパーサーを実装すると<br><strong class="accent-red">コンパイルエラー</strong></p>
 
 </div>
 <svg viewBox="0 0 360 400" width="300" height="333" role="img" aria-label="String 全体の集合の中に、6文字の文字列だけの部分集合がある図。小文字始まりの ab1234 も6文字なので部分集合に入り、書式は実装で弾くと吹き出しで示す">
@@ -385,10 +365,14 @@ class: code-16
 <PublicImg src="/liquidhaskell-logo.png" alt="LiquidHaskellのロゴ" class="corner-logo" />
 
 <!--
+ここで3:30くらいだと理想
+
+今回紹介するのはLiquid HaskellというHaskellの外部ライブラリ
+
 篩型は既存の型に論理式をつけたもの
 
 この型はユーザIDが6文字であることを示す方
-6文字でない入力を通すパーサーの実装はコンパイラで弾ける
+6文字でない入力を通すパーサーを実装するとコンパイルが通らない
 -->
 
 ---
@@ -400,7 +384,7 @@ class: code-16
 <div class="refine">
 <div>
 
-英大文字2つ+数字4つにだけTrueを返す
+英大文字2つ+数字4つにだけTrueを返す関数
 
 ```haskell
 {-@ reflect isUserIdFmt @-}
@@ -410,13 +394,15 @@ isUserIdFmt [a, b, c, d, e, f] =
     && isDigitC d && isDigitC e && isDigitC f
 isUserIdFmt _ = False
 ```
-上の制約を満たす型を`UserIdStr`とする
+上の関数がTrueを返す型を`UserIdStr`とする
 
 ```haskell
 {-@ type UserIdStr = {v:String | isUserIdFmt v} @-}
 ```
 
-ユーザIDの仕様を満たさないパーサーはコンパイルエラーになるため、必ず誤りに気がつける
+仕様通りのユーザIDを返すこと(事後条件)を満たす<br>実装であることを**型が保証**
+
+-> 確認する対象が実装から仕様に!
 
 
 </div>
@@ -434,19 +420,19 @@ isUserIdFmt _ = False
 </svg>
 </div>
 
-<PublicImg src="/liquidhaskell-logo.png" alt="LiquidHaskellのロゴ" class="corner-logo" />
-
 <!--
 より複雑な型を作れば、英大文字2つ+数字4つという仕様を満たす型を作れる。
 
-作り方としては、制約条件を書き、それを満たすものだけをUserIdStrにする
+UserIdStrの要件をみたす関数がTrueを返したStringがUserIdStr
+
+仕様通りのユーザIDを返すという事後条件を満たすことを型が保証してくれる
 -->
 
 ---
 class: code-19
 ---
 
-## 篩型の正しさはSMTソルバーで検証できる
+## 篩型で書いた性質は、SMTソルバーが自動検証する
 
 <div class="verify-compare">
   <div class="vc-panel">
@@ -465,14 +451,18 @@ class: code-19
   </div>
 </div>
 
-### テストと異なり、パーサーが全入力に対して正しいことを証明できる!
+テストの質に依存せず、仕様を反映した実装であることを検証できる
 
--> テストの質に依存せず、品質を評価できる
+(型に書いた性質が仕様と一致しているかは確認が必要)
 
 <!--
 篩型の正しさはSMTソルバーで検証する。
 
-テストとことなり、パーサーが全入力に対して成り立つことを証明できる
+テストは選んだケースが正しいことしか保証してくれない
+
+SMTソルバーは全入力に対する保証が得られる
+
+ただし、型に書いた性質が仕様と一致していることは確認が必要だし、型に書いたことしか検証しない
 -->
 
 ---
@@ -499,7 +489,11 @@ class: code-18
 class: roomy
 ---
 
-## まとめ
+## まとめ 
+
+> "Well-typed programs cannot go wrong." <span class="epigraph-by">— Robin Milner（1978）</span>
+
+- **型を活用することで検証しやすいコードになる**ことを紹介
 
 <div class="summary">
 <table class="summary-table">
@@ -518,17 +512,16 @@ class: roomy
 </div>
 </div>
 
-- **型を活用し、機械で検証できることを増やすことで開発速度を上げられる**
-- 銀の弾丸ではない
-  - 仕様そのものの正しさは保証しない
-  - 型に書いた性質が仕様と一致していることは確認が必要
+
+- Haskellをやっていると、検証しやすいコードを書くための考え方が自然と身に付く
+
+### みんな、Haskellやろうぜ!
 
 <!--
 型で保証できる領域を増やそうとすると最近話題の形式検証へ実はたどり着く。
 
-型を活用し、機械で検証できることを増やすことで開発速度をあげる
-
-ただし、銀の弾丸ではない。
+このように型を活用することで検証しやすいコードを書くことができるようになり、自分の場合Haskellをやって得られたもの。
+みんなHaskellやろうぜ
 -->
 
 ---

@@ -74,6 +74,15 @@
   font-size: 1em; /* 既定の 0.9em だと本文 20px の中で 20px を下回るため */
 }
 
+/* 引用は白背景+黒文字にする
+   (Slidev 既定では背景が --slidev-code-background (暗色) になり、緑っぽく見えるため)
+   左の線は残す。既定の text-sm (14px) は最低フォントサイズ 20px を下回るので上げる */
+.slidev-layout blockquote {
+  background: #ffffff;
+  color: #000000;
+  font-size: 20px;
+}
+
 /* 自己紹介スライドのアドカレQR */
 .qr-list { display: flex; gap: 28px; margin-left: auto; }
 .qr { margin: 0; width: 240px; text-align: center; }
@@ -236,6 +245,7 @@
 .parse-flow .pf-ok .pf-type { color: #000; }
 .parse-flow .pf-ok .pf-hl { color: #c0392b; font-weight: 700; }
 .parse-flow .pf-ng .pf-type { color: #000; }
+.parse-flow .pf-ng .pf-hl { font-weight: 700; }
 .parse-flow .pf-parser { padding: 0.6rem 1rem; background: #002b36; color: #fff; border-radius: 6px; font-family: var(--slidev-code-font-family, monospace); font-size: 24px; }
 .parse-flow .pf-arrow { font-size: 32px; font-weight: 700; }
 .pf-legend { text-align: center; font-size: 22px; margin: 0.6rem 0 0; }
@@ -299,3 +309,13 @@
 .pf-center .parse-flow { margin-top: 0; }
 .ic-notes { margin-top: 0.8rem; }
 .ic-notes li { font-size: 22px; }
+
+/* 見出し直後の引用は、見出しに添える名言(エピグラフ)として大きく見せる
+   使い方: ## 見出し の直後に > "名言" <span class="epigraph-by">— 出典</span> と1行で書く */
+.slidev-layout h2 + blockquote {
+  border-left: none;
+  padding: 0;
+  margin-top: -0.8rem;
+}
+.slidev-layout h2 + blockquote p:first-child { font-size: 28px; font-weight: 700; font-style: italic; line-height: 1.4; white-space: nowrap; }
+.slidev-layout h2 + blockquote .epigraph-by { font-size: 20px; font-weight: 400; font-style: normal; color: #555; margin-left: 0.6em; }
