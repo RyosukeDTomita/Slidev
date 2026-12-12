@@ -38,7 +38,7 @@ class: roomy roomy-xl
 
 アジャイルは<strong>スピード</strong>が重要!
 
-だが、速良いプロダクトを作っても、セキュリティで足元をすくわれる
+だが、速く良いプロダクトを作っても、セキュリティで足元をすくわれる
 
 <strong class="accent-red">型</strong>で安心して<span class="underline-strong">機械に任せられる範囲を増やす</span>ことで<br>開発速度を向上させたい
 

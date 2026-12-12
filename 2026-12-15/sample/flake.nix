@@ -1,5 +1,5 @@
 {
-  description = "Parse, don't validate サンプル (ghc + regex-tdfa + sqlite-simple + hspec + QuickCheck + treefmt)";
+  description = "Parse, don't validate サンプル (ghc + regex-tdfa + hspec + QuickCheck + treefmt)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
@@ -42,7 +42,6 @@
               (treefmtFor pkgs)
               (upkgs.haskellPackages.ghcWithPackages (ps: [
                 ps.regex-tdfa
-                ps.sqlite-simple
                 ps.hspec
                 ps.QuickCheck
               ]))

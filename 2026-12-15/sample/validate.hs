@@ -1,7 +1,7 @@
 {-# OPTIONS_GHC -Wunused-imports #-}
 
 --   スライド「バリデーションは、チェック済みであるかわかりにくい」
---   実行: runghc validate.hs  (parse-dont-validate.hs と比較する)
+--   実行: runghc validate.hs  (parse-dont-validate/Main.hs と比較する)
 module Main (main) where
 
 import Text.Regex.TDFA ((=~))

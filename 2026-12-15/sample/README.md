@@ -7,7 +7,7 @@
 ## 環境構築
 
 ```sh
-nix develop          # ghc + regex-tdfa + sqlite-simple + hspec + QuickCheck (nixos-unstable)
+nix develop          # ghc + regex-tdfa + hspec + QuickCheck (nixos-unstable)
 nix develop .#liquid # Liquid Haskell + z3 (nixos-unstable)
 nix fmt              # nixfmt + ormolu
 ```
@@ -28,16 +28,14 @@ GHC は Liquid Haskell に合わせて、どちらのシェルも nixos-unstable
 cd sample
 nix develop   # direnv を使っている場合は不要
 
-runghc sql-injection.hs        # SQLインジェクションで全件が返る
 runghc validate.hs             # バリデーション版。String のままなので検証を通さずに呼べてしまう
-runghc parse-dont-validate.hs  # UserId.hs を使い、境界で1回だけパースする
+(cd parse-dont-validate && runghc Main.hs)  # UserId.hs (パーサー) を Main.hs (使う側) から使い、境界で1回だけパースする
 runghc parse-spec.hs           # 桁数を {3} と間違えたパーサーのテスト。両方落ちる (スライド未掲載)
-runghc scale-spec.hs           # Scale.hs のテスト。上限が 10000 で落ちる (スライド未掲載)
 runghc regex-hole.hs           # ^ と $ の書き忘れで不正な入力が通る
 runghc quickcheck.hs           # 反例が見つかって最小まで縮められる (反例は実行ごとに変わる)
 ```
 
-シェルに入らずに 1 回だけ実行する場合は `nix develop -c runghc sql-injection.hs` のように書く。
+シェルに入らずに 1 回だけ実行する場合は `nix develop -c runghc validate.hs` のように書く。
 
 ### Liquid Haskell
 
