@@ -9,11 +9,11 @@ import Text.Regex.TDFA ((=~))
 isValidUserId :: String -> Bool
 isValidUserId s = s =~ "^[A-Z]{2}[0-9]{4}$"
 
--- | String を受け取るので、検証済みかは型からわからない
+-- | バリデーション済みの値を使う関数
 suspendAccount :: String -> IO ()
 suspendAccount uid = putStrLn $ "suspend: " ++ uid
 
--- | 境界 (Controller) でバリデーションしてから渡す
+-- | バリデーションしてから渡す
 controller :: String -> IO ()
 controller raw
   | isValidUserId raw = suspendAccount raw

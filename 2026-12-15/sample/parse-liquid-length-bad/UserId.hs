@@ -1,14 +1,17 @@
 {-# OPTIONS_GHC -Wunused-imports #-}
 {-# OPTIONS_GHC -fplugin=LiquidHaskell #-}
 
-module UserId (parseUserId) where
+module UserId (UserIdStr, parseUserId) where
+
+import Text.Regex.TDFA ((=~))
 
 -- ユーザIDが6文字であることを示す型
-{-@ type UserIdStr = {v:String | len v == 6} @-}
+{-@ newtype UserIdStr = UserIdStr {str :: {v:String | len v == 6}} @-}
+newtype UserIdStr = UserIdStr String
+  deriving (Show)
 
 -- パーサー
-{-@ parseUserId :: String -> Either String UserIdStr @-}
-parseUserId :: String -> Either String String
+parseUserId :: String -> Either String UserIdStr
 parseUserId s
-  | length s >= 6 = Right s -- 6文字でない入力を通してしまう
+  | s =~ "[A-Z]{2}[0-9]{4}" = Right $ UserIdStr s -- 正規表現がそもそもLiquid Haskellが検証できず落ちる
   | otherwise = Left $ "invalid user id: " ++ s

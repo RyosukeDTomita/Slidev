@@ -18,4 +18,4 @@ main = do
     Right uid -> suspendAccount uid
     Left err -> putStrLn err
 
--- suspendAccount (UserIdStr "x") -- 値コンストラクタは非公開なのでコンパイルエラー
+-- suspendAccount (UserIdStr "AB2345") -- 値コンストラクタは非公開なのでコンパイルエラー

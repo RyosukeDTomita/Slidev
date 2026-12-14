@@ -11,13 +11,13 @@ isUpperC c = 'A' <= c && c <= 'Z'
 isDigitC :: Char -> Bool
 isDigitC c = '0' <= c && c <= '9'
 
--- | 先頭2文字が英大文字、残り4文字が数字 (parse-liquid-format/UserId.hs と同じ定義)
+-- | 先頭2文字が英大文字、残り4文字が数字 (後述の篩型版の isUserIdFmt と同じ定義)
 isUserIdFmt :: String -> Bool
 isUserIdFmt [a, b, c, d, e, f] =
   isUpperC a && isUpperC b && isDigitC c && isDigitC d && isDigitC e && isDigitC f
 isUserIdFmt _ = False
 
--- | 「parse に成功したなら、必ず書式を満たす」という性質を書く
+-- | parse に成功したなら、必ず書式を満たすという性質を書く
 --   (forAllShrink で失敗時に反例を最小まで縮める)
 prop_userIdFmt :: Property
 prop_userIdFmt = forAllShrink genCandidate shrink $ \s ->

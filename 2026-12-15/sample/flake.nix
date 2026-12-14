@@ -1,5 +1,5 @@
 {
-  description = "Parse, don't validate サンプル (ghc + regex-tdfa + hspec + QuickCheck + treefmt)";
+  description = "Parse, don't validate サンプル (ghc + regex-tdfa + hspec + QuickCheck + Liquid Haskell + treefmt)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
@@ -33,28 +33,20 @@
       devShells = forAllSystems (
         pkgs:
         let
-          # Liquid Haskell と同じ GHC を使うため、Haskell は両シェルとも unstable から取る
+          # liquidhaskell は nixos-25.05 では broken 扱いのため、Haskell は unstable から取る
           upkgs = nixpkgs-unstable.legacyPackages.${pkgs.system};
         in
         {
+          # ghc + テスト用ライブラリ + Liquid Haskell (GHC プラグイン) + SMT ソルバー z3
           default = pkgs.mkShell {
             packages = [
               (treefmtFor pkgs)
-              (upkgs.haskellPackages.ghcWithPackages (ps: [
-                ps.regex-tdfa
-                ps.hspec
-                ps.QuickCheck
-              ]))
-            ];
-          };
-
-          # Liquid Haskell (GHC プラグイン) + SMT ソルバー z3
-          liquid = pkgs.mkShell {
-            packages = [
               upkgs.z3
               (upkgs.haskellPackages.ghcWithPackages (ps: [
                 ps.liquidhaskell
                 ps.regex-tdfa
+                ps.hspec
+                ps.QuickCheck
               ]))
             ];
           };
