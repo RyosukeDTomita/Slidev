@@ -1,14 +1,9 @@
 {-# OPTIONS_GHC -Wunused-imports #-}
 {-# OPTIONS_GHC -fplugin=LiquidHaskell #-}
 
---   補足: スライドには載せていない (正規表現は正しいパーサ)
---   実行: nix develop .#liquid -c ghc -fno-code liquid/UserIdFormatBad.hs
---   =~ の中身をソルバーは知らないため、正規表現が正しくても Liquid Type Mismatch で検査に落ちる
 {-@ LIQUID "--reflection" @-}
 
-module UserIdFormatBad (parseUserId) where
-
-import Text.Regex.TDFA ((=~))
+module UserId (parseUserId) where
 
 {-@ inline isUpperC @-}
 isUpperC :: Char -> Bool
@@ -18,16 +13,22 @@ isUpperC c = 'A' <= c && c <= 'Z'
 isDigitC :: Char -> Bool
 isDigitC c = '0' <= c && c <= '9'
 
+-- 英大文字2つ+数字4つにだけTrueを返す関数
+{- ORMOLU_DISABLE -}
 {-@ reflect isUserIdFmt @-}
 isUserIdFmt :: String -> Bool
 isUserIdFmt [a, b, c, d, e, f] =
-  isUpperC a && isUpperC b && isDigitC c && isDigitC d && isDigitC e && isDigitC f
+  isUpperC a && isUpperC b && isDigitC c
+    && isDigitC d && isDigitC e && isDigitC f
 isUserIdFmt _ = False
+{- ORMOLU_ENABLE -}
 
+-- 上の関数がTrueを返す型
 {-@ type UserIdStr = {v:String | isUserIdFmt v} @-}
 
+-- パーサー
 {-@ parseUserId :: String -> Either String UserIdStr @-}
 parseUserId :: String -> Either String String
 parseUserId s
-  | s =~ "^[A-Z]{2}[0-9]{4}$" = Right s
-  | otherwise = Left $ "invalid: " ++ s
+  | isUserIdFmt s = Right s
+  | otherwise = Left $ "invalid user id: " ++ s

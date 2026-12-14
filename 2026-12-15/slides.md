@@ -169,11 +169,11 @@ Parse, don't validate
   <div class="pf-out pf-ng"><code>Left "invalid user id"</code><span class="pf-type">Either <span class="pf-hl">String</span> UserIdStr</span></div>
 </div>
 
-<p class="pf-legend"><code>(失敗も値で表すために、Right</code> = 成功 / <code>Left</code> = 失敗)</p>
+<p class="pf-legend">(失敗も値で表すために、<code>Right</code> = 成功 / <code>Left</code> = 失敗)</p>
 
 <div class="source-link"><a href="https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/" target="_blank" rel="noopener">出典: https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/</a></div>
 
-パーサーとは、構造化されてない入力を受とり、より構造化された出力を生成する関数のこと
+パーサーとは、より構造化されていない入力を受け取り、より構造化された出力を生成する関数のこと
 
 <!--
 Haskellではバリデーションの代わりにパーサーという概念を使う。
@@ -321,7 +321,7 @@ class: roomy roomy-xl
 <div class="source-link">出典: いらすとや(<a href="https://www.irasutoya.com/2017/04/blog-post_544.html" target="_blank" rel="noopener">ふるい</a> / <a href="https://www.irasutoya.com/2017/10/blog-post_362.html" target="_blank" rel="noopener">速いプログラム</a> / <a href="https://www.irasutoya.com/2015/01/blog-post_73.html" target="_blank" rel="noopener">盾</a>)</div>
 
 <!--
-テストを使う場合、テストケースが十分かを担保するのは人間。カバレッジ100でもフレーキーテストかもしれない。
+テストを使う場合、テストケースが十分かを担保するのは人間。カバレッジ100%でもテストケースが十分とは限らない。
 
 篩型を導入し、ユーザIDの仕様を型で表現することで機械に実装を検証してもらう
 -->
@@ -400,9 +400,9 @@ isUserIdFmt _ = False
 {-@ type UserIdStr = {v:String | isUserIdFmt v} @-}
 ```
 
-仕様通りのユーザIDを返すこと(事後条件)を満たす<br>実装であることを**型が保証**
+仕様外の値を`Right`で返さないこと(事後条件)を<br>**型が保証**
 
--> 確認する対象が実装から仕様に!
+(正しい入力を受け付けるかは型では保証しない)
 
 
 </div>
@@ -425,7 +425,9 @@ isUserIdFmt _ = False
 
 UserIdStrの要件をみたす関数がTrueを返したStringがUserIdStr
 
-仕様通りのユーザIDを返すという事後条件を満たすことを型が保証してくれる
+仕様外の値をRightで返さないという事後条件を型が保証してくれる。
+
+ただし常にLeftを返す実装も型検査は通るので、正しい入力を受け付けるかは別途テストで確認する
 -->
 
 ---
@@ -451,7 +453,7 @@ class: code-19
   </div>
 </div>
 
-テストの質に依存せず、仕様を反映した実装であることを検証できる
+テストの質に依存せず、不正な値を通さないことを検証できる
 
 (型に書いた性質が仕様と一致しているかは確認が必要)
 
@@ -471,7 +473,7 @@ class: code-18
 
 ## 制約: ソルバーが分かる書き方をする必要がある
 
-- ソルバーが未対応の外部ライブラリ等が使えない
+- ソルバーが中身を知らない関数(正規表現など)の結果は証明に使えない
 - パターンマッチ・比較・`&&`など、論理式に翻訳できる書き方を強制される
 
 <div class="manga">
@@ -490,8 +492,6 @@ class: roomy
 ---
 
 ## まとめ 
-
-> "Well-typed programs cannot go wrong." <span class="epigraph-by">— Robin Milner（1978）</span>
 
 - **型を活用することで検証しやすいコードになる**ことを紹介
 
